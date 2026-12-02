@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab strip demo</title>
+<!-- A drawn browser window whose tabs get grouped. Frames are rendered by
+     calling render(seconds), so the capture script controls time exactly. -->
+<link rel="stylesheet" href="/popup.css">
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { font: 12px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #202124; }
+  .window {
+    position: relative;
+    width: 1000px;
+    height: 150px;
+    overflow: hidden;
+    background: #dee1e6; /* square and opaque: GIF transparency would defeat frame diffing */
+  }
+  .strip { position: absolute; inset: 0 0 auto 0; height: 42px; }
+  .tab, .label, .line { position: absolute; will-change: transform, opacity; }
+  .tab {
+    top: 7px;
+    height: 35px;
+    width: 52px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-radius: 9px 9px 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .tab::after { /* separator between inactive tabs */
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 10px;
+    height: 16px;
+    border-right: 1px solid #a3a7ad;
+  }
+  .tab.active { background: #fff; z-index: 2; }
+  .tab.active::after { display: none; }
+  .tab .title {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent);
+            mask-image: linear-gradient(90deg, #000 60%, transparent);
+  }
+  .fav {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .label {
+    top: 15px;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--g);
+    color: var(--gfg);
+    font-weight: 600;
+    line-height: 20px;
+    transform-origin: left center;
+  }
+  .line { top: 40px; height: 2px; background: var(--g); transform-origin: left center; }
+
+  .toolbar {
+    position: absolute;
+    inset: 42px 0 0 0;
+    background: #fff;
+    border-top: 1px solid #fff;
+  }
+  .nav { position: absolute; left: 14px; top: 11px; display: flex; gap: 14px; color: #5f6368; font-size: 16px; }
+  .omnibox {
+    position: absolute;
+    left: 92px;
+    right: 70px;
+    top: 7px;
+    height: 30px;
+    border-radius: 15px;
+    background: #f1f3f4;
+    color: #5f6368;
+    font-size: 13px;
+    line-height: 30px;
+    padding-left: 16px;
+  }
+  .ext { position: absolute; right: 26px; top: 12px; width: 20px; height: 20px; border-radius: 6px; }
+  .ext::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: #e8eaed; opacity: var(--press, 0); }
+  .ext img { position: relative; width: 20px; height: 20px; }
+
+  .caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 58px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    color: #5f6368;
+    font-size: 15px;
+  }
+  .caption kbd {
+    display: inline-block;
+    min-width: 14px;
+    padding: 6px 9px;
+    border: 1px solid #dadce0;
+    border-bottom-width: 3px;
+    border-radius: 7px;
+    background: #fff;
+    color: #202124;
+    font: 600 14px/1 system-ui, -apple-system, sans-serif;
+    text-align: center;
+  }
+  .caption kbd.down { border-bottom-width: 1px; transform: translateY(2px); background: #f1f3f4; }
+  .caption .what { margin-left: 10px; }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="strip" id="strip"></div>
+  <div class="toolbar">
+    <div class="nav"><span>←</span><span>→</span><span>↻</span></div>
+    <div class="omnibox" id="omnibox"></div>
+    <div class="ext" id="ext"><img src="/icons/icon48.png" alt=""></div>
+    <div class="caption" id="caption">
+      <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd><span class="what">Group tabs by site</span>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { DEMO_TABS } from './demo-tabs.js';
+import { planGroups } from '/rules.js';
+import { normalizeSettings } from '/settings.js';
+import { getGroupColor } from '/domain.js';
+
+const LEFT = 10;
+const TAB_W = 52;
+const GAP = 4;          // space around a group label
+const strip = document.getElementById('strip');
+document.getElementById('omnibox').textContent =
+  DEMO_TABS.find((t) => t.active).url.replace(/^https:\/\//, '');
+
+// The same planning the extension uses decides the final layout.
+const { plans } = planGroups(DEMO_TABS, normalizeSettings({}));
+
+const tabEls = new Map();
+for (const tab of DEMO_TABS) {
+  const el = document.createElement('div');
+  el.className = `tab${tab.active ? ' active' : ''}`;
+  el.innerHTML = '<span class="fav"></span><span class="title"></span>';
+  el.firstChild.textContent = tab.fav[0];
+  el.firstChild.style.background = tab.fav[1];
+  el.lastChild.textContent = tab.title;
+  strip.append(el);
+  tabEls.set(tab.id, { el, from: LEFT + tab.index * TAB_W, to: 0 });
+}
+
+// Final layout: groups in order (label, then its tabs), then the rest in tab order.
+let x = LEFT;
+const groups = plans.map((plan) => {
+  const label = Object.assign(document.createElement('div'), { className: `label g-${getGroupColor(plan.seed)}`, textContent: plan.title });
+  const line = Object.assign(document.createElement('div'), { className: `line g-${getGroupColor(plan.seed)}` });
+  strip.append(line, label);
+  const labelX = x + GAP;
+  x = labelX + label.offsetWidth + GAP;
+  const start = x;
+  for (const tab of plan.tabs) {
+    tabEls.get(tab.id).to = x;
+    x += TAB_W;
+  }
+  return { label, line, labelX, start: labelX, end: x };
+});
+const grouped = new Set(plans.flatMap((p) => p.tabs.map((t) => t.id)));
+for (const tab of DEMO_TABS) {
+  if (grouped.has(tab.id)) continue;
+  tabEls.get(tab.id).to = x;
+  x += TAB_W;
+}
+
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2);
+const span = (t, a, b) => clamp((t - a) / (b - a));
+
+export const DURATION = 7;
+const keys = [...document.querySelectorAll('.caption kbd')];
+const caption = document.getElementById('caption');
+
+window.render = (t) => {
+  // Fade out at the end and back in, so the loop restarts cleanly.
+  const fade = t < 6 ? 1 : t < 6.4 ? 1 - span(t, 6, 6.4) : span(t, 6.4, 7);
+  const moving = t < 6.4;
+
+  [...tabEls.values()].forEach(({ el, from, to }, i) => {
+    const p = moving ? ease(span(t, 1.7 + i * 0.025, 2.6 + i * 0.025)) : 0;
+    const lift = Math.sin(Math.PI * p) * -3;
+    el.style.transform = `translate(${from + (to - from) * p}px, ${lift}px)`;
+    el.style.opacity = fade;
+  });
+  for (const g of groups) {
+    const p = moving ? ease(span(t, 2.3, 2.9)) : 0;
+    g.label.style.transform = `translateX(${g.labelX}px) scale(${0.6 + 0.4 * p})`;
+    g.label.style.opacity = p * fade;
+    g.line.style.transform = `translateX(${g.start}px) scaleX(${p})`;
+    g.line.style.width = `${g.end - g.start}px`;
+    g.line.style.opacity = fade;
+  }
+
+  caption.style.opacity = (moving ? span(t, 0.6, 0.9) : 0) * fade;
+  const pressed = moving && t >= 1.2 && t < 1.6;
+  keys.forEach((k) => k.classList.toggle('down', pressed));
+  document.getElementById('ext').style.setProperty('--press', pressed ? 1 : 0);
+};
+window.DURATION = DURATION;
+window.render(0);
+window.ready = true;
+</script>
+</body>
+</html>

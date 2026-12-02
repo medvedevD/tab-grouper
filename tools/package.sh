@@ -10,7 +10,7 @@ mkdir -p dist
 rm -f "$out"
 
 zip -qr "$out" . \
-  -x '.git/*' '.github/*' 'dist/*' 'tests/*' 'tools/*' \
+  -x '.git/*' '.github/*' 'dist/*' 'docs/*' 'tests/*' 'tools/*' \
      'package.json' '.gitignore' 'README.md' '.DS_Store' '*/.DS_Store'
 
 # Every local module imported by a script must be in the package.

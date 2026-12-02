@@ -12,6 +12,10 @@ The interface is available in English and Russian and follows Chrome's language.
 
 Permissions: `tabs`, `tabGroups` and `storage` (for settings). No network requests, no analytics, no dependencies, no build step.
 
+<p align="center">
+  <img src="docs/grouping.gif" width="100%" alt="A browser window with tabs of several sites mixed together. After pressing Alt+Shift+G the tabs move into colored figma, github, google and youtube groups, and the two single-tab sites stay at the end.">
+</p>
+
 ## Install
 
 **From a release:** download `tab-grouper-<version>.zip` from the [Releases](https://github.com/medvedevD/tab-grouper/releases) page, unzip it, then follow steps 2–4 below and select the unzipped folder.
@@ -42,14 +46,17 @@ Permissions: `tabs`, `tabGroups` and `storage` (for settings). No network reques
 
 **Undo** reverts the last group, sort, ungroup or close-duplicates action in the window: tabs go back to their old places, groups are recreated with their names, colors and collapsed state, and closed duplicates are reopened. One step per window, available for 10 minutes; actions that changed nothing don't replace it, and auto-grouping isn't recorded. Tabs opened after the action stay where they are.
 
-Clicking the toolbar icon opens a popup with:
+Clicking the toolbar icon opens a popup:
 
-- the **Group tabs**, **Sort by site**, **Close duplicates** and **Ungroup all** buttons;
-- an **Undo** button while the last action can still be undone;
-- a **Don't group ‹site›** button for the current tab's site (click again to include the site again);
+<p align="center">
+  <img src="docs/popup.png" width="640" alt="The popup in light and dark themes: a preview of the figma, github, google and youtube groups, a Group 4 sites button, Sort, Duplicates and Ungroup tiles, a switch for github.com and the quick settings.">
+</p>
+
 - a live preview of the groups this window would get, drawn in the colors Chrome will use, with counts of ungrouped, pinned and browser tabs;
-- quick settings (auto-grouping, minimum tabs, group name style, group sorting) under **Settings**;
-- a link to the full settings page.
+- the **Group** button (it shows how many sites will be grouped) and the **Sort**, **Duplicates** and **Ungroup** tiles; the Duplicates tile shows how many duplicates are open;
+- an **Undo** button while the last action can still be undone;
+- a switch for the current tab's site: turn it off to keep the site out of groups;
+- quick settings (auto-grouping, minimum tabs, group name style, group sorting) under **Settings**, and a link to the full settings page.
 
 ## Settings
 
@@ -123,6 +130,14 @@ Domain detection, duplicate detection and settings parsing are pure modules with
 node --test
 ```
 
+## Screenshots
+
+The images in `docs/` are rendered from the real popup and a drawn tab strip, using the demo tabs in `tools/screenshots/demo-tabs.js`. To regenerate them after a UI change (needs Chrome and `ffmpeg`):
+
+```bash
+node tools/screenshots/capture.mjs
+```
+
 ## Releasing
 
 1. Bump `version` in `manifest.json` and commit.
@@ -148,6 +163,8 @@ tab-grouper/
   _locales/              UI strings (en, ru)
   tools/build-locales.py generates _locales from one table
   tools/package.sh       builds the release zip
+  tools/screenshots/     renders the README images into docs/
+  docs/                  README images
   .github/workflows/     CI (tests on every push) and Release (zip on tags)
   package.json           only "type": "module" for Node; Chrome ignores it
 ```
