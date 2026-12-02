@@ -97,3 +97,7 @@ tab-grouper/
   icons/                 16/48/128 px icons
   package.json           only "type": "module" for Node; Chrome ignores it
 ```
+
+## License
+
+[MIT](LICENSE)
