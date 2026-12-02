@@ -1,0 +1,99 @@
+# Tab Grouper
+
+A Chrome extension (Manifest V3) that groups the tabs in the current window by site using Chrome's native tab groups, or just sorts them by site without grouping.
+
+- `mail.google.com` and `docs.google.com` go into one `google` group; `news.bbc.co.uk` goes into `bbc`.
+- Sites with a single tab, pinned tabs and browser pages (`chrome://`, `about:`, `file://` etc.) are not grouped.
+- Groups are sorted alphabetically right after the pinned tabs. A group's color depends only on its domain, so a site always gets the same color.
+- Running it again adds new tabs to the existing groups instead of creating duplicates.
+
+Permissions: `tabs`, `tabGroups` and `storage` (for settings). No network requests, no analytics, no dependencies, no build step.
+
+## Install
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/medvedevD/tab-grouper.git
+   ```
+2. Open `chrome://extensions`.
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and select the `tab-grouper` folder (the one that contains `manifest.json`).
+
+## Usage
+
+| Action | How |
+|---|---|
+| Group tabs in the window | popup button or **Alt+Shift+G** |
+| Sort tabs by site, without groups | popup button or **Alt+Shift+S** |
+| Ungroup all tabs in the window | popup button or **Alt+Shift+U** |
+
+**Sort by site** lines up ungrouped tabs by site name, so all tabs of a site end up next to each other in their original order. Pinned tabs and existing groups are left alone; sorted tabs go after the groups, and browser pages (`chrome://` etc.) go last.
+
+Clicking the toolbar icon opens a popup with:
+
+- the **Group tabs**, **Sort by site** and **Ungroup all** buttons;
+- a **Don't group ‹site›** button for the current tab's site (click again to include the site again);
+- quick settings: minimum tabs, group name style, group sorting, collapsing, colors;
+- a link to the full settings page.
+
+## Settings
+
+Quick settings live in the popup. The full settings page (with the exclusion and suffix lists) opens from the popup's **All settings** link, by right-clicking the icon → **Options**, or from `chrome://extensions` → **Details** → **Extension options**. Changes are saved immediately to `chrome.storage.sync` (so they sync across your devices) and apply the next time you group or sort.
+
+| Setting | Default |
+|---|---|
+| Minimum tabs a site needs for a group (2–20) | 2 |
+| Never group these sites: domains, subdomains or URLs | empty |
+| Group name: `google` or `google.com` | `google` |
+| Keep existing group colors | off |
+| Sort groups alphabetically | on |
+| Collapse inactive groups | off |
+| Extra two-part suffixes | empty |
+
+If a site is excluded, or has fewer tabs than the minimum, its tabs leave the group with its name on the next run.
+
+**Reset settings** at the bottom of the page restores the defaults.
+
+## Changing keyboard shortcuts
+
+Open `chrome://extensions/shortcuts`, find Tab Grouper and set your own shortcuts. Chrome only assigns the default shortcuts on first install, and skips any that are already taken by another extension, so set any missing ones there too.
+
+## Adding a two-part domain suffix
+
+Domains like `example.co.uk` need to know that `co.uk` is a single suffix. The easiest way to add one is the **Extra suffixes** field in the settings, one per line.
+
+To add a suffix to the built-in list, append it in lowercase to `COMPOUND_SUFFIXES` in `domain.js`:
+
+```js
+export const COMPOUND_SUFFIXES = new Set([
+  // ...
+  'com.ng',
+]);
+```
+
+Then reload the extension in `chrome://extensions`. To lock the behavior in, add a check to `tests/domain.test.js`.
+
+Only two-part suffixes are supported: `shop.example.com.br` becomes `example.com.br`.
+
+## Tests
+
+Domain detection (`domain.js`) and settings parsing (`settings.js`) are pure modules with no Chrome APIs. Run the tests with Node 18+:
+
+```bash
+node --test
+```
+
+## Project layout
+
+```
+tab-grouper/
+  manifest.json          MV3 manifest
+  background.js          service worker: grouping, sorting, ungrouping, error handling
+  domain.js              eTLD+1, group title, group color, sort order (pure functions)
+  settings.js            default settings, validation, list parsing (pure functions)
+  popup.html/.css/.js    toolbar popup
+  options.html/.css/.js  full settings page
+  tests/                 unit tests for domain.js and settings.js
+  icons/                 16/48/128 px icons
+  package.json           only "type": "module" for Node; Chrome ignores it
+```

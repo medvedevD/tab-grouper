@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tab Grouper — Settings</title>
+  <link rel="stylesheet" href="options.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <img src="icons/icon48.png" width="40" height="40" alt="">
+      <div>
+        <h1>Tab Grouper</h1>
+        <p class="muted">Changes apply the next time you group or sort tabs.</p>
+      </div>
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+    </header>
+
+    <form id="form" autocomplete="off">
+      <section>
+        <h2>Grouping</h2>
+
+        <label class="row" for="minTabs">
+          <span class="text">
+            <span class="title">Minimum tabs per group</span>
+            <span class="muted">Sites with fewer tabs stay ungrouped.</span>
+          </span>
+          <input id="minTabs" name="minTabs" type="number" inputmode="numeric" min="2" max="20" step="1">
+        </label>
+
+        <div class="block">
+          <label class="title" for="excludedDomains">Never group these sites</label>
+          <p class="muted">One per line. You can paste a URL or a subdomain: <code>mail.google.com</code> excludes all of <code>google.com</code>.</p>
+          <textarea id="excludedDomains" name="excludedDomains" rows="4" spellcheck="false" placeholder="youtube.com&#10;https://mail.google.com/"></textarea>
+          <div class="chips" id="excludedDomainsPreview"></div>
+          <p class="error" id="excludedDomainsError" hidden></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Names and colors</h2>
+
+        <fieldset class="row">
+          <legend class="text">
+            <span class="title">Group name</span>
+          </legend>
+          <div class="segmented">
+            <label><input type="radio" name="titleStyle" value="name"><span>google</span></label>
+            <label><input type="radio" name="titleStyle" value="domain"><span>google.com</span></label>
+          </div>
+        </fieldset>
+
+        <label class="row" for="keepExistingColors">
+          <span class="text">
+            <span class="title">Keep existing group colors</span>
+            <span class="muted">Keeps colors you picked by hand. New groups still get a color based on the domain.</span>
+          </span>
+          <input id="keepExistingColors" name="keepExistingColors" type="checkbox" class="switch">
+        </label>
+      </section>
+
+      <section>
+        <h2>Order and layout</h2>
+
+        <label class="row" for="sortGroups">
+          <span class="text">
+            <span class="title">Sort groups alphabetically</span>
+            <span class="muted">Groups go right after pinned tabs; ungrouped tabs go to the end.</span>
+          </span>
+          <input id="sortGroups" name="sortGroups" type="checkbox" class="switch">
+        </label>
+
+        <label class="row" for="collapseInactive">
+          <span class="text">
+            <span class="title">Collapse inactive groups</span>
+            <span class="muted">Only the group with the current tab stays expanded.</span>
+          </span>
+          <input id="collapseInactive" name="collapseInactive" type="checkbox" class="switch">
+        </label>
+      </section>
+
+      <section>
+        <h2>Two-part domain suffixes</h2>
+        <div class="block">
+          <label class="title" for="extraSuffixes">Extra suffixes</label>
+          <p class="muted">Two-part suffixes missing from the built-in list. For example, with <code>com.ng</code> the address <code>shop.jumia.com.ng</code> goes to the <code>jumia</code> group instead of <code>com</code>.</p>
+          <textarea id="extraSuffixes" name="extraSuffixes" rows="3" spellcheck="false" placeholder="com.ng&#10;co.ke"></textarea>
+          <div class="chips" id="extraSuffixesPreview"></div>
+          <p class="error" id="extraSuffixesError" hidden></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Keyboard shortcuts</h2>
+        <ul class="shortcuts" id="shortcuts"></ul>
+        <button type="button" id="openShortcuts" class="link">Change in chrome://extensions/shortcuts</button>
+      </section>
+
+      <footer>
+        <button type="button" id="reset" class="secondary">Reset settings</button>
+      </footer>
+    </form>
+  </main>
+</body>
+</html>

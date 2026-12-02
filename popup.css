@@ -1,0 +1,59 @@
+/* Toolbar popup. Colors and switches come from options.css. */
+body.popup { width: 320px; padding: 12px; }
+
+.ptop { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.ptop .title { font-weight: 600; font-size: 15px; }
+
+.actions { display: grid; gap: 8px; }
+.actions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.actions button:disabled { opacity: .6; cursor: progress; }
+button.primary { background: var(--accent); color: var(--accent-text); border: 1px solid var(--accent); }
+button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+button.primary kbd { border-color: currentColor; opacity: .75; }
+
+/* "Don't group this site" */
+button.site {
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 12px;
+  background: none;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.site:hover { color: var(--text); border-color: var(--muted); }
+button.site b { color: var(--text); font-weight: 600; }
+
+body.popup section { padding: 0 12px; margin: 12px 0 4px; }
+body.popup .row { padding: 10px 0; }
+body.popup section .row:first-child { border-top: 0; }
+
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.stepper button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+}
+.stepper button:hover:not(:disabled) { background: var(--bg); }
+.stepper button:disabled { color: var(--muted); opacity: .5; cursor: default; }
+.stepper output { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+
+body.popup .segmented span { padding: 4px 8px; font-size: 12px; }
+
+body.popup button.link { padding: 8px 0 0; font-size: 13px; }

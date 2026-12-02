@@ -1,0 +1,8 @@
+{
+  "name": "tab-grouper",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

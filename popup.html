@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tab Grouper</title>
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+  <header class="ptop">
+    <img src="icons/icon48.png" width="24" height="24" alt="">
+    <span class="title">Tab Grouper</span>
+    <span id="status" class="status" role="status" aria-live="polite"></span>
+  </header>
+
+  <div class="actions">
+    <button type="button" id="group" class="primary">
+      <span>Group tabs</span><kbd id="groupKey" hidden></kbd>
+    </button>
+    <button type="button" id="sort" class="secondary" title="Line up ungrouped tabs by site without creating groups">
+      <span>Sort by site</span><kbd id="sortKey" hidden></kbd>
+    </button>
+    <button type="button" id="ungroup" class="secondary">
+      <span>Ungroup all</span><kbd id="ungroupKey" hidden></kbd>
+    </button>
+  </div>
+
+  <button type="button" id="exclude" class="site" hidden></button>
+
+  <section>
+    <div class="row">
+      <span class="title">Minimum tabs</span>
+      <div class="stepper">
+        <button type="button" id="minDown" aria-label="Fewer">−</button>
+        <output id="minTabs">2</output>
+        <button type="button" id="minUp" aria-label="More">+</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="title">Group name</span>
+      <div class="segmented" role="radiogroup">
+        <label><input type="radio" name="titleStyle" value="name"><span>google</span></label>
+        <label><input type="radio" name="titleStyle" value="domain"><span>google.com</span></label>
+      </div>
+    </div>
+
+    <label class="row" for="sortGroups">
+      <span class="title">Sort groups A–Z</span>
+      <input id="sortGroups" type="checkbox" class="switch">
+    </label>
+    <label class="row" for="collapseInactive">
+      <span class="title">Collapse inactive groups</span>
+      <input id="collapseInactive" type="checkbox" class="switch">
+    </label>
+    <label class="row" for="keepExistingColors">
+      <span class="title">Keep existing group colors</span>
+      <input id="keepExistingColors" type="checkbox" class="switch">
+    </label>
+  </section>
+
+  <button type="button" id="openOptions" class="link">All settings: exclusions, suffixes, shortcuts →</button>
+</body>
+</html>
