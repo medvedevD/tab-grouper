@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseRules, normalizeRules, formatRules, createClassifier } from '../rules.js';
+import { sortTabsBySite } from '../domain.js';
+
+test('parseRules: names, sites, URLs, merging and comments', () => {
+  const { values, invalid } = parseRules([
+    'Code: github.com, https://gitlab.com/x, gist.github.com',
+    '# a comment',
+    '',
+    'video: youtube.com,twitch.tv',
+    'code: bitbucket.org',
+  ].join('\n'));
+  assert.deepEqual(values, [
+    { name: 'Code', domains: ['github.com', 'gitlab.com', 'bitbucket.org'] },
+    { name: 'video', domains: ['youtube.com', 'twitch.tv'] },
+  ]);
+  assert.deepEqual(invalid, []);
+});
+
+test('parseRules: rejects lines without a name, sites or with a bad site', () => {
+  const { values, invalid } = parseRules('github.com\n: a.com\nnews:\nx: bad host\nhttps://a.com/b');
+  assert.deepEqual(values, []);
+  assert.deepEqual(invalid, ['github.com', ': a.com', 'news:', 'x: bad host', 'https://a.com/b']);
+});
+
+test('parseRules respects extra suffixes', () => {
+  assert.deepEqual(parseRules('shop: jumia.com.ng', ['com.ng']).values, [{ name: 'shop', domains: ['jumia.com.ng'] }]);
+});
+
+test('formatRules round-trips', () => {
+  const rules = [{ name: 'code', domains: ['github.com', 'gitlab.com'] }];
+  assert.deepEqual(parseRules(formatRules(rules)).values, rules);
+});
+
+test('normalizeRules drops malformed and duplicate rules', () => {
+  assert.deepEqual(
+    normalizeRules([
+      { name: ' code ', domains: ['github.com', 'github.com', 5] },
+      { name: 'CODE', domains: ['gitlab.com'] },
+      { name: '', domains: ['a.com'] },
+      { name: 'empty', domains: [] },
+      'junk',
+    ]),
+    [{ name: 'code', domains: ['github.com'] }],
+  );
+  assert.deepEqual(normalizeRules('nope'), []);
+});
+
+test('classifier: rules win over domains, the first rule wins', () => {
+  const classify = createClassifier({
+    groupRules: [
+      { name: 'Code', domains: ['github.com'] },
+      { name: 'Other', domains: ['github.com', 'gitlab.com'] },
+    ],
+  });
+  assert.deepEqual(classify('https://gist.github.com/'), {
+    domain: 'github.com', key: 'rule:code', title: 'Code', seed: 'rule:code', rule: true,
+  });
+  assert.equal(classify('https://gitlab.com/').title, 'Other');
+  assert.deepEqual(classify('https://mail.google.com/'), {
+    domain: 'google.com', key: 'google.com', title: 'google', seed: 'google.com', rule: false,
+  });
+  assert.equal(classify('chrome://settings'), null);
+});
+
+test('sort by site puts sites of one rule together', () => {
+  const tabs = [
+    { id: 1, url: 'https://github.com/' },
+    { id: 2, url: 'https://bbc.co.uk/' },
+    { id: 3, url: 'https://gitlab.com/' },
+  ];
+  const classify = createClassifier({ groupRules: [{ name: 'zz-code', domains: ['github.com', 'gitlab.com'] }] });
+  assert.deepEqual(sortTabsBySite(tabs, classify).map((t) => t.id), [2, 1, 3]);
+});

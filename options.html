@@ -48,6 +48,17 @@
       </section>
 
       <section>
+        <h2 data-i18n="sectionRules">Custom groups</h2>
+        <div class="block">
+          <label class="title" for="groupRules" data-i18n="rulesTitle">Group these sites together</label>
+          <p class="muted" data-i18n-html="rulesDescHtml">One group per line.</p>
+          <textarea id="groupRules" name="groupRules" rows="3" spellcheck="false" placeholder="code: github.com, gitlab.com&#10;video: youtube.com, twitch.tv"></textarea>
+          <div class="chips" id="groupRulesPreview"></div>
+          <p class="error" id="groupRulesError" hidden></p>
+        </div>
+      </section>
+
+      <section>
         <h2 data-i18n="sectionNames">Names and colors</h2>
 
         <fieldset class="row">

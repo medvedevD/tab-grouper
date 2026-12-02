@@ -51,6 +51,7 @@ Quick settings live in the popup. The full settings page (with the exclusion and
 | Auto-group new tabs | off |
 | Minimum tabs a site needs for a group (2–20) | 2 |
 | Never group these sites: domains, subdomains or URLs | empty |
+| Custom groups: `name: site, site` per line | empty |
 | Group name: `google` or `google.com` | `google` |
 | Keep existing group colors | off |
 | Sort groups alphabetically | on |
@@ -62,6 +63,17 @@ If a site is excluded, or has fewer tabs than the minimum, its tabs leave the gr
 **Auto-group new tabs**: when a tab opens a URL, it joins its site's group; once a site reaches the minimum number of tabs, a group is created for it. A tab that navigates to another site leaves the old site's group. Tabs in your own groups (any title that isn't a site name) are never moved, and auto-grouping doesn't reorder groups or collapse them.
 
 **Reset settings** at the bottom of the page restores the defaults.
+
+### Custom groups
+
+Put several sites into one group with your own name, one group per line:
+
+```
+code: github.com, gitlab.com, bitbucket.org
+video: youtube.com, twitch.tv
+```
+
+Sites can be written as domains, subdomains or URLs; `gist.github.com` counts as `github.com`. The sites of a custom group are grouped together once they have the minimum number of tabs between them, the group gets a color from its name, and **Sort by site** keeps them next to each other. If a site appears in several groups, the first one wins. Excluded sites are never grouped, even if they are listed here.
 
 ## Changing keyboard shortcuts
 
@@ -111,6 +123,7 @@ tab-grouper/
   domain.js              eTLD+1, group title, group color, sort order (pure functions)
   duplicates.js          duplicate tab detection (pure function)
   settings.js            default settings, validation, list parsing (pure functions)
+  rules.js               custom groups and tab classification (pure functions)
   i18n.js                localization helpers (chrome.i18n + data-i18n attributes)
   popup.html/.css/.js    toolbar popup
   options.html/.css/.js  full settings page

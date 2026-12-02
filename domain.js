@@ -83,16 +83,23 @@ export function getGroupTitle(domain, style = 'name') {
   return domain.split('.')[0];
 }
 
+// Default classifier for sortTabsBySite: one entry per registrable domain.
+const byDomain = (url) => {
+  const domain = getRegistrableDomain(url);
+  return domain && { domain, title: getGroupTitle(domain) };
+};
+
 /**
  * Tab order "by site", without grouping.
  * Sites are sorted alphabetically by title (same as groups), tabs of the same
  * site keep their original order, browser-internal pages go last.
  * tabs: tabs in their current order; returns a new array.
+ * classify: url -> { domain, title } or null (see rules.js createClassifier).
  */
-export function sortTabsBySite(tabs, extraSuffixes = []) {
+export function sortTabsBySite(tabs, classify = byDomain) {
   const keyed = tabs.map((tab, i) => {
-    const domain = getRegistrableDomain(tab.url || tab.pendingUrl, extraSuffixes);
-    return { tab, i, domain: domain ?? '', title: domain ? getGroupTitle(domain) : '' };
+    const c = classify(tab.url || tab.pendingUrl);
+    return { tab, i, domain: c?.domain ?? '', title: c?.title ?? '' };
   });
   keyed.sort((a, b) =>
     (a.domain === '') - (b.domain === '')     // internal pages last

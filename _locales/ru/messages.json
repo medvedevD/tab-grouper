@@ -191,6 +191,23 @@
   "excludedDescHtml": {
     "message": "По одному на строку. Можно вставить ссылку или поддомен: <code>mail.google.com</code> исключит весь <code>google.com</code>."
   },
+  "sectionRules": {
+    "message": "Свои группы"
+  },
+  "rulesTitle": {
+    "message": "Объединять сайты в одну группу"
+  },
+  "rulesDescHtml": {
+    "message": "По одной группе на строку: <code>название: сайт, сайт</code>. Например, <code>code: github.com, gitlab.com</code> соберёт оба сайта в группу <code>code</code>. При сортировке эти сайты тоже встают рядом."
+  },
+  "invalidRule": {
+    "message": "Ожидается «название: сайт, сайт»: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "sectionNames": {
     "message": "Названия и цвета"
   },

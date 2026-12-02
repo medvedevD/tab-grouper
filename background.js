@@ -1,5 +1,6 @@
 // Extension service worker: groups the tabs of a window by site.
-import { getRegistrableDomain, getGroupTitle, getGroupColor, sortTabsBySite } from './domain.js';
+import { getGroupColor, sortTabsBySite } from './domain.js';
+import { createClassifier } from './rules.js';
 import { normalizeSettings } from './settings.js';
 import { findDuplicateTabs } from './duplicates.js';
 
@@ -52,31 +53,34 @@ async function groupWindow(windowId) {
   const tabs = await chrome.tabs.query({ windowId });
   tabs.sort((a, b) => a.index - b.index);
 
-  // 1. Bucket tabs by domain, keeping their original order.
-  const byDomain = new Map();
+  // 1. Bucket tabs by group key (a domain or a custom rule), keeping their
+  //    original order. Excluded sites go straight to the singles.
+  const classify = createClassifier(settings);
+  const buckets = new Map();
+  const singles = [];
   for (const tab of tabs) {
     if (tab.pinned) continue;
-    const domain = getRegistrableDomain(tab.url || tab.pendingUrl, settings.extraSuffixes);
-    if (!domain) continue; // chrome://, about:, file:// etc.
-    if (!byDomain.has(domain)) byDomain.set(domain, []);
-    byDomain.get(domain).push(tab);
+    const c = classify(tab.url || tab.pendingUrl);
+    if (!c) continue; // chrome://, about:, file:// etc.
+    if (excluded.has(c.domain)) {
+      singles.push({ title: c.title, tabs: [tab] });
+      continue;
+    }
+    if (!buckets.has(c.key)) buckets.set(c.key, { ...c, tabs: [] });
+    buckets.get(c.key).tabs.push(tab);
   }
 
-  // 2. Plan the groups: domains with enough tabs that are not excluded.
-  //    Everything else ("singles") stays ungrouped.
+  // 2. Plan the groups: buckets with enough tabs. Everything else stays ungrouped.
   const plans = [];
-  const singles = [];
-  for (const [domain, domainTabs] of byDomain) {
-    const entry = { domain, tabs: domainTabs, title: getGroupTitle(domain, settings.titleStyle) };
-    const grouped = domainTabs.length >= settings.minTabs && !excluded.has(domain);
-    (grouped ? plans : singles).push(entry);
+  for (const bucket of buckets.values()) {
+    (bucket.tabs.length >= settings.minTabs ? plans : singles).push(bucket);
   }
 
-  // If two domains produce the same title (google.com and google.co.uk),
-  // use the full domain for those groups so they don't merge.
+  // If two sites produce the same title (google.com and google.co.uk), or a site
+  // clashes with a custom group, sites use their full domain so groups don't merge.
   const titleCounts = new Map();
   for (const p of plans) titleCounts.set(p.title, (titleCounts.get(p.title) ?? 0) + 1);
-  for (const p of plans) if (titleCounts.get(p.title) > 1) p.title = p.domain;
+  for (const p of plans) if (titleCounts.get(p.title) > 1 && !p.rule) p.title = p.domain;
 
   if (settings.sortGroups) plans.sort((a, b) => a.title.localeCompare(b.title));
 
@@ -85,8 +89,8 @@ async function groupWindow(windowId) {
   const groupByTitle = new Map();
   for (const g of groups) if (!groupByTitle.has(g.title)) groupByTitle.set(g.title, g);
 
-  // 3. Pull singles out of "our" groups (matched by site title), e.g. when a site
-  //    is down to one tab or was added to the exclusions.
+  // 3. Pull singles out of "our" groups (matched by site or rule title), e.g. when
+  //    a site is down to one tab or was added to the exclusions.
   //    User groups with other titles are left alone.
   const managedTitles = new Set([...plans, ...singles].map((p) => p.title));
   const strays = singles
@@ -104,7 +108,7 @@ async function groupWindow(windowId) {
     const props = { title: plan.title };
     // Always set the color, unless "don't recolor existing groups" is on.
     if (!(existing && groupId === existing.id && settings.keepExistingColors)) {
-      props.color = getGroupColor(plan.domain);
+      props.color = getGroupColor(plan.seed);
     }
     await safe(() => withRetry(() => chrome.tabGroups.update(groupId, props)), `update ${plan.title}`);
     done.push(groupId);
@@ -187,11 +191,9 @@ async function autoGroupTabs(windowId, tabIds) {
   const tabs = await chrome.tabs.query({ windowId });
   tabs.sort((a, b) => a.index - b.index);
 
-  const domainOf = new Map(
-    tabs.map((t) => [t.id, getRegistrableDomain(t.url || t.pendingUrl, settings.extraSuffixes)]),
-  );
-  const titleOf = (domain) => getGroupTitle(domain, settings.titleStyle);
-  const siteTitles = new Set([...domainOf.values()].filter(Boolean).map(titleOf));
+  const classify = createClassifier(settings);
+  const info = new Map(tabs.map((t) => [t.id, classify(t.url || t.pendingUrl)]));
+  const siteTitles = new Set([...info.values()].filter(Boolean).map((c) => c.title));
 
   for (const tabId of tabIds) {
     const tab = tabs.find((t) => t.id === tabId);
@@ -202,18 +204,19 @@ async function autoGroupTabs(windowId, tabIds) {
     const current = groups.find((g) => g.id === tab.groupId);
     if (current && !siteTitles.has(current.title)) continue; // a user group
 
-    const domain = domainOf.get(tab.id);
-    const title = domain && titleOf(domain);
-    if (current && current.title === title) continue; // already in place
+    const c = info.get(tab.id);
+    if (current && current.title === c?.title) continue; // already in place
 
     // The tab left its site: take it out of that site's group.
     if (current) await safe(() => withRetry(() => chrome.tabs.ungroup(tab.id)), 'auto ungroup');
-    if (!domain || excluded.has(domain)) continue;
+    if (!c || excluded.has(c.domain)) continue;
 
-    const siteTabs = tabs.filter((t) => !t.pinned && domainOf.get(t.id) === domain);
+    const siteTabs = tabs.filter(
+      (t) => !t.pinned && info.get(t.id)?.key === c.key && !excluded.has(info.get(t.id).domain),
+    );
     if (siteTabs.length < settings.minTabs) continue;
 
-    const existing = groups.find((g) => g.title === title);
+    const existing = groups.find((g) => g.title === c.title);
     const ids = existing
       ? [tab.id]
       // New group: take the site's tabs that aren't in some other group.
@@ -223,8 +226,8 @@ async function autoGroupTabs(windowId, tabIds) {
     const groupId = await groupTabs(windowId, ids, existing?.id);
     if (groupId != null && !existing) {
       await safe(
-        () => withRetry(() => chrome.tabGroups.update(groupId, { title, color: getGroupColor(domain) })),
-        `auto update ${title}`,
+        () => withRetry(() => chrome.tabGroups.update(groupId, { title: c.title, color: getGroupColor(c.seed) })),
+        `auto update ${c.title}`,
       );
     }
   }
@@ -243,7 +246,7 @@ async function sortWindow(windowId) {
 
   const loose = tabs.filter((t) => !t.pinned && t.groupId === NO_GROUP);
   if (loose.length < 2) return;
-  const ids = sortTabsBySite(loose, settings.extraSuffixes).map((t) => t.id);
+  const ids = sortTabsBySite(loose, createClassifier(settings)).map((t) => t.id);
 
   // One call: Chrome puts the tabs at the end of the window in array order.
   try {

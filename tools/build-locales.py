@@ -94,6 +94,13 @@ STRINGS = {
         "One per line. You can paste a URL or a subdomain: <code>mail.google.com</code> excludes all of <code>google.com</code>.",
         "По одному на строку. Можно вставить ссылку или поддомен: <code>mail.google.com</code> исключит весь <code>google.com</code>.",
     ),
+    "sectionRules": ("Custom groups", "Свои группы"),
+    "rulesTitle": ("Group these sites together", "Объединять сайты в одну группу"),
+    "rulesDescHtml": (
+        "One group per line: <code>name: site, site</code>. For example, <code>code: github.com, gitlab.com</code> puts both sites into a group called <code>code</code>. These sites are also sorted together.",
+        "По одной группе на строку: <code>название: сайт, сайт</code>. Например, <code>code: github.com, gitlab.com</code> соберёт оба сайта в группу <code>code</code>. При сортировке эти сайты тоже встают рядом.",
+    ),
+    "invalidRule": ("Expected “name: site, site”: $1", "Ожидается «название: сайт, сайт»: $1"),
     "sectionNames": ("Names and colors", "Названия и цвета"),
     "keepColorsTitle": ("Keep existing group colors", "Не перекрашивать существующие группы"),
     "keepColorsDesc": (

@@ -1,6 +1,7 @@
 // Extension settings: defaults, normalization and list parsing.
 // Pure module with no Chrome APIs; reading and writing happens in the callers.
 import { getRegistrableDomain } from './domain.js';
+import { normalizeRules } from './rules.js';
 
 export const DEFAULT_SETTINGS = Object.freeze({
   minTabs: 2,                 // how many tabs a site needs to get a group
@@ -11,6 +12,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   autoGroup: false,           // put tabs into their site's group as they open or navigate
   excludedDomains: [],        // sites that are never grouped
   extraSuffixes: [],          // custom two-part suffixes like com.ng
+  groupRules: [],             // custom groups: [{ name: 'code', domains: ['github.com', ...] }]
 });
 
 export const MIN_TABS_RANGE = [2, 20];
@@ -34,6 +36,7 @@ export function normalizeSettings(raw = {}) {
     autoGroup: bool(raw.autoGroup, d.autoGroup),
     excludedDomains: list(raw.excludedDomains),
     extraSuffixes: list(raw.extraSuffixes),
+    groupRules: normalizeRules(raw.groupRules),
   };
 }
 

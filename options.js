@@ -2,6 +2,7 @@
 import {
   DEFAULT_SETTINGS, MIN_TABS_RANGE, normalizeSettings, parseDomainList, parseSuffixList,
 } from './settings.js';
+import { formatRules, parseRules } from './rules.js';
 import { localizePage, t } from './i18n.js';
 
 localizePage();
@@ -19,6 +20,7 @@ function render(s) {
   for (const key of SWITCHES) $(key).checked = s[key];
   $('excludedDomains').value = s.excludedDomains.join('\n');
   $('extraSuffixes').value = s.extraSuffixes.join('\n');
+  $('groupRules').value = formatRules(s.groupRules);
   readForm(); // refresh the list previews
 }
 
@@ -26,9 +28,11 @@ function render(s) {
 function readForm() {
   const suffixes = parseSuffixList($('extraSuffixes').value);
   const domains = parseDomainList($('excludedDomains').value, suffixes.values);
+  const rules = parseRules($('groupRules').value, suffixes.values);
 
   showList('extraSuffixes', suffixes, 'invalidSuffix');
   showList('excludedDomains', domains, 'invalidDomain');
+  showList('groupRules', rules, 'invalidRule', (r) => `${r.name} ← ${r.domains.join(', ')}`);
 
   return normalizeSettings({
     minTabs: $('minTabs').value,
@@ -36,13 +40,14 @@ function readForm() {
     ...Object.fromEntries(SWITCHES.map((k) => [k, $(k).checked])),
     excludedDomains: domains.values,
     extraSuffixes: suffixes.values,
+    groupRules: rules.values,
   });
 }
 
-function showList(id, { values, invalid }, errorKey) {
+function showList(id, { values, invalid }, errorKey, format = String) {
   const preview = $(`${id}Preview`);
   preview.replaceChildren(
-    ...values.map((v) => Object.assign(document.createElement('span'), { className: 'chip', textContent: v })),
+    ...values.map((v) => Object.assign(document.createElement('span'), { className: 'chip', textContent: format(v) })),
   );
   const error = $(`${id}Error`);
   error.hidden = invalid.length === 0;

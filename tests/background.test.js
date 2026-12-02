@@ -126,3 +126,35 @@ test('auto-group: tabs in user groups are left alone', async () => {
   await sleep(AUTO_WAIT_MS);
   assert.deepEqual(fake.layout(), ['a.com/1', '[Work] a.com/2']);
 });
+
+test('group: custom rules combine sites into one named group', async () => {
+  fake.reset(
+    ['https://github.com/a', 'https://news.com/1', 'https://gitlab.com/b', 'https://news.com/2', 'https://solo.com/'],
+    { groupRules: [{ name: 'Code', domains: ['github.com', 'gitlab.com'] }] },
+  );
+  await fake.send('group');
+  assert.deepEqual(fake.layout(), [
+    '[Code] github.com/a', '[Code] gitlab.com/b', '[news] news.com/1', '[news] news.com/2', 'solo.com',
+  ]);
+});
+
+test('group: a site named like a custom group keeps its full domain', async () => {
+  fake.reset(
+    ['https://code.org/1', 'https://code.org/2', 'https://github.com/', 'https://gitlab.com/'],
+    { groupRules: [{ name: 'code', domains: ['github.com', 'gitlab.com'] }] },
+  );
+  await fake.send('group');
+  const titles = fake.groups().map((g) => g.title).sort();
+  assert.deepEqual(titles, ['code', 'code.org']);
+});
+
+test('auto-group: a new tab joins its custom group', async () => {
+  fake.reset(['https://github.com/', 'https://gitlab.com/'], {
+    autoGroup: true,
+    groupRules: [{ name: 'Code', domains: ['github.com', 'gitlab.com', 'bitbucket.org'] }],
+  });
+  await fake.send('group');
+  fake.navigate(fake.open('chrome://newtab/'), 'https://bitbucket.org/');
+  await sleep(AUTO_WAIT_MS);
+  assert.deepEqual(fake.layout(), ['[Code] github.com', '[Code] gitlab.com', '[Code] bitbucket.org']);
+});
