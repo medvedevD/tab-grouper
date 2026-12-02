@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRules, normalizeRules, formatRules, createClassifier } from '../rules.js';
+import { parseRules, normalizeRules, formatRules, createClassifier, planGroups } from '../rules.js';
+import { normalizeSettings } from '../settings.js';
 import { sortTabsBySite } from '../domain.js';
 
 test('parseRules: names, sites, URLs, merging and comments', () => {
@@ -72,4 +73,27 @@ test('sort by site puts sites of one rule together', () => {
   ];
   const classify = createClassifier({ groupRules: [{ name: 'zz-code', domains: ['github.com', 'gitlab.com'] }] });
   assert.deepEqual(sortTabsBySite(tabs, classify).map((t) => t.id), [2, 1, 3]);
+});
+
+test('planGroups: groups, singles, pinned and browser pages', () => {
+  const tabs = [
+    { url: 'https://pinned.com/', pinned: true },
+    { url: 'https://youtube.com/a' },
+    { url: 'chrome://settings' },
+    { url: 'https://github.com/' },
+    { url: 'https://youtube.com/b' },
+    { url: 'https://gitlab.com/' },
+    { url: 'https://solo.org/' },
+    { url: 'https://skip.com/1' },
+    { url: 'https://skip.com/2' },
+  ];
+  const settings = normalizeSettings({
+    excludedDomains: ['skip.com'],
+    groupRules: [{ name: 'code', domains: ['github.com', 'gitlab.com'] }],
+  });
+  const { plans, singles, pinned, internal } = planGroups(tabs, settings);
+  assert.deepEqual(plans.map((p) => [p.title, p.tabs.length]), [['code', 2], ['youtube', 2]]);
+  assert.deepEqual(singles.map((s) => s.domain).sort(), ['skip.com', 'skip.com', 'solo.org']);
+  assert.equal(pinned, 1);
+  assert.equal(internal, 1);
 });

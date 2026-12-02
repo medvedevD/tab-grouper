@@ -23,20 +23,11 @@
   "actionGroup": {
     "message": "Group tabs"
   },
-  "actionSort": {
-    "message": "Sort by site"
-  },
   "actionSortHint": {
     "message": "Line up ungrouped tabs by site without creating groups"
   },
-  "actionDedupe": {
-    "message": "Close duplicates"
-  },
   "actionDedupeHint": {
     "message": "Close tabs whose URL is already open in this window"
-  },
-  "actionUngroup": {
-    "message": "Ungroup all"
   },
   "undo_group": {
     "message": "Undo grouping"
@@ -50,17 +41,122 @@
   "undo_ungroup": {
     "message": "Undo ungrouping"
   },
-  "excludeSite": {
-    "message": "Don’t group"
+  "previewTitle": {
+    "message": "This window"
   },
-  "includeSite": {
-    "message": "Group again:"
+  "previewEmpty": {
+    "message": "No site has enough tabs for a group yet"
   },
-  "excludeSiteHint": {
-    "message": "Add this site to exclusions"
+  "moreGroups": {
+    "message": "+$value$ more",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
   },
-  "includeSiteHint": {
-    "message": "Remove this site from exclusions"
+  "restUngrouped": {
+    "message": "ungrouped: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "restPinned": {
+    "message": "pinned: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "restInternal": {
+    "message": "browser pages: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabs_one": {
+    "message": "$value$ tab",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabs_few": {
+    "message": "$value$ tabs",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabs_many": {
+    "message": "$value$ tabs",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabs_other": {
+    "message": "$value$ tabs",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupSites_one": {
+    "message": "Group $value$ site",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupSites_few": {
+    "message": "Group $value$ sites",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupSites_many": {
+    "message": "Group $value$ sites",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupSites_other": {
+    "message": "Group $value$ sites",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tileSort": {
+    "message": "Sort"
+  },
+  "tileDedupe": {
+    "message": "Duplicates"
+  },
+  "tileUngroup": {
+    "message": "Ungroup"
+  },
+  "siteToggle": {
+    "message": "Group this site"
+  },
+  "quickSettings": {
+    "message": "Settings"
   },
   "popupAutoGroup": {
     "message": "Auto-group new tabs"
@@ -82,12 +178,6 @@
   },
   "popupSortGroups": {
     "message": "Sort groups A–Z"
-  },
-  "popupCollapse": {
-    "message": "Collapse inactive groups"
-  },
-  "popupKeepColors": {
-    "message": "Keep existing group colors"
   },
   "popupAllSettings": {
     "message": "All settings: exclusions, suffixes, shortcuts →"

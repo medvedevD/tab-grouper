@@ -9,69 +9,89 @@
 </head>
 <body class="popup">
   <header class="ptop">
-    <img src="icons/icon48.png" width="24" height="24" alt="">
-    <span class="title">Tab Grouper</span>
+    <img src="icons/icon48.png" width="18" height="18" alt="">
+    <span class="brand">Tab Grouper</span>
     <span id="status" class="status" role="status" aria-live="polite"></span>
   </header>
 
-  <div class="actions">
-    <button type="button" id="group" class="primary">
-      <span data-i18n="actionGroup">Group tabs</span><kbd id="groupKey" hidden></kbd>
+  <!-- What grouping would produce in this window right now -->
+  <section class="preview" aria-labelledby="previewTitle">
+    <div class="preview-head">
+      <span id="previewTitle" data-i18n="previewTitle">This window</span>
+      <span id="tabCount"></span>
+    </div>
+    <ul id="chips" class="gchips"></ul>
+    <p id="previewEmpty" class="preview-empty" data-i18n="previewEmpty" hidden>No site has enough tabs for a group yet</p>
+    <p id="previewRest" class="preview-rest"></p>
+  </section>
+
+  <button type="button" id="group" class="primary">
+    <span id="groupLabel" data-i18n="actionGroup">Group tabs</span><kbd id="groupKey" hidden></kbd>
+  </button>
+
+  <div class="tiles">
+    <button type="button" id="sort" class="tile" data-i18n-title="actionSortHint">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h9M3 10h6M3 15h3M15 4v12m0 0-2.5-2.5M15 16l2.5-2.5"/></svg>
+      <span data-i18n="tileSort">Sort</span>
     </button>
-    <button type="button" id="sort" class="secondary" data-i18n-title="actionSortHint">
-      <span data-i18n="actionSort">Sort by site</span><kbd id="sortKey" hidden></kbd>
+    <button type="button" id="dedupe" class="tile" data-i18n-title="actionDedupeHint">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="6" width="10" height="10" rx="2"/><path d="M7 3.5h7.5A2.5 2.5 0 0 1 17 6v7.5"/></svg>
+      <span data-i18n="tileDedupe">Duplicates</span>
+      <span id="dupeCount" class="badge" hidden></span>
     </button>
-    <button type="button" id="dedupe" class="secondary" data-i18n-title="actionDedupeHint">
-      <span data-i18n="actionDedupe">Close duplicates</span><kbd id="dedupeKey" hidden></kbd>
-    </button>
-    <button type="button" id="ungroup" class="secondary">
-      <span data-i18n="actionUngroup">Ungroup all</span><kbd id="ungroupKey" hidden></kbd>
+    <button type="button" id="ungroup" class="tile" data-i18n-title="cmdUngroup">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5" width="15" height="10" rx="2.5" stroke-dasharray="3 2.5"/><path d="M7 10h6"/></svg>
+      <span data-i18n="tileUngroup">Ungroup</span>
     </button>
   </div>
 
   <button type="button" id="undo" class="undo" hidden>
-    <span aria-hidden="true">↶</span> <span id="undoLabel"></span><kbd id="undoKey" hidden></kbd>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5 3.5 8.5 7 12M4 8.5h7.5a4.5 4.5 0 0 1 0 9H9"/></svg>
+    <span id="undoLabel"></span><kbd id="undoKey" hidden></kbd>
   </button>
 
-  <button type="button" id="exclude" class="site" hidden></button>
+  <!-- The active tab's site: group it or keep it out of groups -->
+  <label id="siteRow" class="site-row" for="siteToggle" hidden>
+    <span id="siteDot" class="dot"></span>
+    <span class="site-text">
+      <span id="siteName" class="site-name"></span>
+      <span class="site-hint" data-i18n="siteToggle">Group this site</span>
+    </span>
+    <input id="siteToggle" type="checkbox" class="switch">
+  </label>
 
-  <section>
-    <label class="row" for="autoGroup">
-      <span class="title" data-i18n="popupAutoGroup">Auto-group new tabs</span>
-      <input id="autoGroup" type="checkbox" class="switch">
-    </label>
+  <details id="quick" class="quick">
+    <summary data-i18n="quickSettings">Settings</summary>
+    <div class="quick-body">
+      <label class="row" for="autoGroup">
+        <span class="title" data-i18n="popupAutoGroup">Auto-group new tabs</span>
+        <input id="autoGroup" type="checkbox" class="switch">
+      </label>
 
-    <div class="row">
-      <span class="title" data-i18n="popupMinTabs">Minimum tabs</span>
-      <div class="stepper">
-        <button type="button" id="minDown" data-i18n-aria-label="fewer">−</button>
-        <output id="minTabs">2</output>
-        <button type="button" id="minUp" data-i18n-aria-label="more">+</button>
+      <div class="row">
+        <span class="title" data-i18n="popupMinTabs">Minimum tabs</span>
+        <div class="stepper">
+          <button type="button" id="minDown" data-i18n-aria-label="fewer">−</button>
+          <output id="minTabs">2</output>
+          <button type="button" id="minUp" data-i18n-aria-label="more">+</button>
+        </div>
       </div>
-    </div>
 
-    <div class="row">
-      <span class="title" data-i18n="popupGroupName">Group name</span>
-      <div class="segmented" role="radiogroup">
-        <label><input type="radio" name="titleStyle" value="name"><span>google</span></label>
-        <label><input type="radio" name="titleStyle" value="domain"><span>google.com</span></label>
+      <div class="row">
+        <span class="title" data-i18n="popupGroupName">Group name</span>
+        <div class="segmented" role="radiogroup">
+          <label><input type="radio" name="titleStyle" value="name"><span>google</span></label>
+          <label><input type="radio" name="titleStyle" value="domain"><span>google.com</span></label>
+        </div>
       </div>
+
+      <label class="row" for="sortGroups">
+        <span class="title" data-i18n="popupSortGroups">Sort groups A–Z</span>
+        <input id="sortGroups" type="checkbox" class="switch">
+      </label>
+
+      <button type="button" id="openOptions" class="link" data-i18n="popupAllSettings">All settings: exclusions, suffixes, shortcuts →</button>
     </div>
-
-    <label class="row" for="sortGroups">
-      <span class="title" data-i18n="popupSortGroups">Sort groups A–Z</span>
-      <input id="sortGroups" type="checkbox" class="switch">
-    </label>
-    <label class="row" for="collapseInactive">
-      <span class="title" data-i18n="popupCollapse">Collapse inactive groups</span>
-      <input id="collapseInactive" type="checkbox" class="switch">
-    </label>
-    <label class="row" for="keepExistingColors">
-      <span class="title" data-i18n="popupKeepColors">Keep existing group colors</span>
-      <input id="keepExistingColors" type="checkbox" class="switch">
-    </label>
-  </section>
-
-  <button type="button" id="openOptions" class="link" data-i18n="popupAllSettings">All settings: exclusions, suffixes, shortcuts →</button>
+  </details>
 </body>
 </html>

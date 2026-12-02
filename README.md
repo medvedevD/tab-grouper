@@ -47,7 +47,8 @@ Clicking the toolbar icon opens a popup with:
 - the **Group tabs**, **Sort by site**, **Close duplicates** and **Ungroup all** buttons;
 - an **Undo** button while the last action can still be undone;
 - a **Don't group ‹site›** button for the current tab's site (click again to include the site again);
-- quick settings: auto-grouping, minimum tabs, group name style, group sorting, collapsing, colors;
+- a live preview of the groups this window would get, drawn in the colors Chrome will use, with counts of ungrouped, pinned and browser tabs;
+- quick settings (auto-grouping, minimum tabs, group name style, group sorting) under **Settings**;
 - a link to the full settings page.
 
 ## Settings

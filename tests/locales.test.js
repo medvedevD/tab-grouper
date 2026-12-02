@@ -38,7 +38,8 @@ test('every key used in HTML, JS and the manifest exists', () => {
     for (const m of read(file).matchAll(/'([a-z][A-Za-z]+)'/g)) if (m[1] in english) used.add(m[1]);
   }
   for (const m of read('manifest.json').matchAll(/__MSG_([A-Za-z0-9_]+)__/g)) used.add(m[1]);
-  used.add('closedDuplicates_other'); // tPlural fallback
+  // tPlural fallbacks
+  for (const key of ['closedDuplicates', 'tabs', 'groupSites']) used.add(`${key}_other`);
   // popup.js builds `undo_${action}` from the undoable actions in background.js.
   for (const m of read('background.js').matchAll(/undoable\('([a-z]+)'/g)) used.add(`undo_${m[1]}`);
 

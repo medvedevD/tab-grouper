@@ -1,6 +1,6 @@
 // Extension service worker: groups the tabs of a window by site.
 import { getGroupColor, sortTabsBySite } from './domain.js';
-import { createClassifier } from './rules.js';
+import { createClassifier, planGroups } from './rules.js';
 import { normalizeSettings } from './settings.js';
 import { findDuplicateTabs } from './duplicates.js';
 
@@ -59,41 +59,12 @@ async function groupWindow(windowId) {
   if (!(await isNormalWindow(windowId))) return;
 
   const settings = await loadSettings();
-  const excluded = new Set(settings.excludedDomains);
-
   const tabs = await chrome.tabs.query({ windowId });
   tabs.sort((a, b) => a.index - b.index);
 
-  // 1. Bucket tabs by group key (a domain or a custom rule), keeping their
-  //    original order. Excluded sites go straight to the singles.
-  const classify = createClassifier(settings);
-  const buckets = new Map();
-  const singles = [];
-  for (const tab of tabs) {
-    if (tab.pinned) continue;
-    const c = classify(tab.url || tab.pendingUrl);
-    if (!c) continue; // chrome://, about:, file:// etc.
-    if (excluded.has(c.domain)) {
-      singles.push({ title: c.title, tabs: [tab] });
-      continue;
-    }
-    if (!buckets.has(c.key)) buckets.set(c.key, { ...c, tabs: [] });
-    buckets.get(c.key).tabs.push(tab);
-  }
-
-  // 2. Plan the groups: buckets with enough tabs. Everything else stays ungrouped.
-  const plans = [];
-  for (const bucket of buckets.values()) {
-    (bucket.tabs.length >= settings.minTabs ? plans : singles).push(bucket);
-  }
-
-  // If two sites produce the same title (google.com and google.co.uk), or a site
-  // clashes with a custom group, sites use their full domain so groups don't merge.
-  const titleCounts = new Map();
-  for (const p of plans) titleCounts.set(p.title, (titleCounts.get(p.title) ?? 0) + 1);
-  for (const p of plans) if (titleCounts.get(p.title) > 1 && !p.rule) p.title = p.domain;
-
-  if (settings.sortGroups) plans.sort((a, b) => a.title.localeCompare(b.title));
+  // 1–2. Bucket tabs by site or custom group and decide which buckets get a
+  //      group (see planGroups in rules.js; the popup preview uses it too).
+  const { plans, singles } = planGroups(tabs, settings);
 
   const groups = await chrome.tabGroups.query({ windowId });
   const groupById = new Map(groups.map((g) => [g.id, g]));

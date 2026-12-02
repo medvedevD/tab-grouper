@@ -23,25 +23,39 @@ STRINGS = {
 
     # Popup: actions
     "actionGroup": ("Group tabs", "Сгруппировать вкладки"),
-    "actionSort": ("Sort by site", "Отсортировать по сайтам"),
     "actionSortHint": (
         "Line up ungrouped tabs by site without creating groups",
         "Выстроить вкладки вне групп по сайтам, не создавая групп",
     ),
-    "actionDedupe": ("Close duplicates", "Закрыть дубликаты"),
     "actionDedupeHint": (
         "Close tabs whose URL is already open in this window",
         "Закрыть вкладки, чей адрес уже открыт в этом окне",
     ),
-    "actionUngroup": ("Ungroup all", "Разгруппировать все"),
     "undo_group": ("Undo grouping", "Отменить группировку"),
     "undo_sort": ("Undo sorting", "Отменить сортировку"),
     "undo_dedupe": ("Reopen closed duplicates", "Вернуть закрытые дубликаты"),
     "undo_ungroup": ("Undo ungrouping", "Отменить разгруппировку"),
-    "excludeSite": ("Don’t group", "Не группировать"),
-    "includeSite": ("Group again:", "Снова группировать"),
-    "excludeSiteHint": ("Add this site to exclusions", "Добавить сайт в исключения"),
-    "includeSiteHint": ("Remove this site from exclusions", "Убрать сайт из исключений"),
+
+    # Popup: preview of the groups this window would get
+    "previewTitle": ("This window", "Это окно"),
+    "previewEmpty": ("No site has enough tabs for a group yet", "Пока ни у одного сайта не хватает вкладок для группы"),
+    "moreGroups": ("+$1 more", "ещё $1"),
+    "restUngrouped": ("ungrouped: $1", "вне групп: $1"),
+    "restPinned": ("pinned: $1", "закреплено: $1"),
+    "restInternal": ("browser pages: $1", "служебные: $1"),
+    "tabs_one": ("$1 tab", "$1 вкладка"),
+    "tabs_few": ("$1 tabs", "$1 вкладки"),
+    "tabs_many": ("$1 tabs", "$1 вкладок"),
+    "tabs_other": ("$1 tabs", "$1 вкладки"),
+    "groupSites_one": ("Group $1 site", "Сгруппировать $1 сайт"),
+    "groupSites_few": ("Group $1 sites", "Сгруппировать $1 сайта"),
+    "groupSites_many": ("Group $1 sites", "Сгруппировать $1 сайтов"),
+    "groupSites_other": ("Group $1 sites", "Сгруппировать $1 сайта"),
+    "tileSort": ("Sort", "Сортировать"),
+    "tileDedupe": ("Duplicates", "Дубликаты"),
+    "tileUngroup": ("Ungroup", "Разгруппировать"),
+    "siteToggle": ("Group this site", "Группировать этот сайт"),
+    "quickSettings": ("Settings", "Настройки"),
 
     # Popup: quick settings
     "popupAutoGroup": ("Auto-group new tabs", "Автогруппировка"),
@@ -51,8 +65,6 @@ STRINGS = {
     "groupName": ("Group name", "Название группы"),
     "popupGroupName": ("Group name", "Название"),
     "popupSortGroups": ("Sort groups A–Z", "Группы по алфавиту"),
-    "popupCollapse": ("Collapse inactive groups", "Сворачивать неактивные"),
-    "popupKeepColors": ("Keep existing group colors", "Не перекрашивать группы"),
     "popupAllSettings": (
         "All settings: exclusions, suffixes, shortcuts →",
         "Все настройки: исключения, зоны, клавиши →",

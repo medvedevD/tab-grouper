@@ -80,3 +80,53 @@ export function createClassifier({ extraSuffixes = [], titleStyle = 'name', grou
     return { domain, key: domain, title: getGroupTitle(domain, titleStyle), seed: domain, rule: false };
   };
 }
+
+/**
+ * Plans grouping for the tabs of one window (in tab order). Shared by
+ * background.js (to group) and the popup (to preview), so they always agree.
+ * Returns:
+ *   plans:    buckets that get a group: { key, title, seed, rule, domain, tabs }
+ *   singles:  buckets that stay ungrouped (too few tabs or excluded sites)
+ *   pinned:   number of pinned tabs (never touched)
+ *   internal: number of browser pages (chrome://, about: ...) that are skipped
+ */
+export function planGroups(tabs, settings) {
+  const classify = createClassifier(settings);
+  const excluded = new Set(settings.excludedDomains ?? []);
+  const buckets = new Map();
+  const singles = [];
+  let pinned = 0;
+  let internal = 0;
+
+  for (const tab of tabs) {
+    if (tab.pinned) {
+      pinned++;
+      continue;
+    }
+    const c = classify(tab.url || tab.pendingUrl);
+    if (!c) {
+      internal++;
+      continue;
+    }
+    if (excluded.has(c.domain)) {
+      singles.push({ ...c, tabs: [tab] });
+      continue;
+    }
+    if (!buckets.has(c.key)) buckets.set(c.key, { ...c, tabs: [] });
+    buckets.get(c.key).tabs.push(tab);
+  }
+
+  const plans = [];
+  for (const bucket of buckets.values()) {
+    (bucket.tabs.length >= (settings.minTabs ?? 2) ? plans : singles).push(bucket);
+  }
+
+  // If two sites produce the same title (google.com and google.co.uk), or a site
+  // clashes with a custom group, sites use their full domain so groups don't merge.
+  const titleCounts = new Map();
+  for (const p of plans) titleCounts.set(p.title, (titleCounts.get(p.title) ?? 0) + 1);
+  for (const p of plans) if (titleCounts.get(p.title) > 1 && !p.rule) p.title = p.domain;
+
+  if (settings.sortGroups ?? true) plans.sort((a, b) => a.title.localeCompare(b.title));
+  return { plans, singles, pinned, internal };
+}

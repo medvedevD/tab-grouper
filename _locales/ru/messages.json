@@ -23,20 +23,11 @@
   "actionGroup": {
     "message": "Сгруппировать вкладки"
   },
-  "actionSort": {
-    "message": "Отсортировать по сайтам"
-  },
   "actionSortHint": {
     "message": "Выстроить вкладки вне групп по сайтам, не создавая групп"
   },
-  "actionDedupe": {
-    "message": "Закрыть дубликаты"
-  },
   "actionDedupeHint": {
     "message": "Закрыть вкладки, чей адрес уже открыт в этом окне"
-  },
-  "actionUngroup": {
-    "message": "Разгруппировать все"
   },
   "undo_group": {
     "message": "Отменить группировку"
@@ -50,17 +41,122 @@
   "undo_ungroup": {
     "message": "Отменить разгруппировку"
   },
-  "excludeSite": {
-    "message": "Не группировать"
+  "previewTitle": {
+    "message": "Это окно"
   },
-  "includeSite": {
-    "message": "Снова группировать"
+  "previewEmpty": {
+    "message": "Пока ни у одного сайта не хватает вкладок для группы"
   },
-  "excludeSiteHint": {
-    "message": "Добавить сайт в исключения"
+  "moreGroups": {
+    "message": "ещё $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
   },
-  "includeSiteHint": {
-    "message": "Убрать сайт из исключений"
+  "restUngrouped": {
+    "message": "вне групп: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "restPinned": {
+    "message": "закреплено: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "restInternal": {
+    "message": "служебные: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabs_one": {
+    "message": "$value$ вкладка",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabs_few": {
+    "message": "$value$ вкладки",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabs_many": {
+    "message": "$value$ вкладок",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabs_other": {
+    "message": "$value$ вкладки",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupSites_one": {
+    "message": "Сгруппировать $value$ сайт",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupSites_few": {
+    "message": "Сгруппировать $value$ сайта",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupSites_many": {
+    "message": "Сгруппировать $value$ сайтов",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "groupSites_other": {
+    "message": "Сгруппировать $value$ сайта",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "tileSort": {
+    "message": "Сортировать"
+  },
+  "tileDedupe": {
+    "message": "Дубликаты"
+  },
+  "tileUngroup": {
+    "message": "Разгруппировать"
+  },
+  "siteToggle": {
+    "message": "Группировать этот сайт"
+  },
+  "quickSettings": {
+    "message": "Настройки"
   },
   "popupAutoGroup": {
     "message": "Автогруппировка"
@@ -82,12 +178,6 @@
   },
   "popupSortGroups": {
     "message": "Группы по алфавиту"
-  },
-  "popupCollapse": {
-    "message": "Сворачивать неактивные"
-  },
-  "popupKeepColors": {
-    "message": "Не перекрашивать группы"
   },
   "popupAllSettings": {
     "message": "Все настройки: исключения, зоны, клавиши →"
