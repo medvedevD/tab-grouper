@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "minimum_chrome_version": "100",
@@ -56,6 +56,9 @@
         "default": "Alt+Shift+U"
       },
       "description": "__MSG_cmdUngroup__"
+    },
+    "undo-last": {
+      "description": "__MSG_cmdUndo__"
     }
   }
 }

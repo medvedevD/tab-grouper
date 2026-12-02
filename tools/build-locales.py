@@ -19,6 +19,7 @@ STRINGS = {
     "cmdSort": ("Sort tabs by site (no grouping)", "Отсортировать вкладки по сайтам (без группировки)"),
     "cmdDedupe": ("Close duplicate tabs in the window", "Закрыть дубликаты вкладок в окне"),
     "cmdUngroup": ("Ungroup all tabs in the window", "Разгруппировать все вкладки в окне"),
+    "cmdUndo": ("Undo the last action", "Отменить последнее действие"),
 
     # Popup: actions
     "actionGroup": ("Group tabs", "Сгруппировать вкладки"),
@@ -33,6 +34,10 @@ STRINGS = {
         "Закрыть вкладки, чей адрес уже открыт в этом окне",
     ),
     "actionUngroup": ("Ungroup all", "Разгруппировать все"),
+    "undo_group": ("Undo grouping", "Отменить группировку"),
+    "undo_sort": ("Undo sorting", "Отменить сортировку"),
+    "undo_dedupe": ("Reopen closed duplicates", "Вернуть закрытые дубликаты"),
+    "undo_ungroup": ("Undo ungrouping", "Отменить разгруппировку"),
     "excludeSite": ("Don’t group", "Не группировать"),
     "includeSite": ("Group again:", "Снова группировать"),
     "excludeSiteHint": ("Add this site to exclusions", "Добавить сайт в исключения"),
@@ -67,6 +72,9 @@ STRINGS = {
     "statusUngrouping": ("Ungrouping…", "Разгруппировываю…"),
     "statusDone": ("Done", "Готово"),
     "statusNoDuplicates": ("No duplicates", "Дубликатов нет"),
+    "statusUndoing": ("Undoing…", "Отменяю…"),
+    "statusUndone": ("Restored", "Восстановлено"),
+    "statusNothingToUndo": ("Nothing to undo", "Нечего отменять"),
     # Plural forms, picked with Intl.PluralRules (Russian has one/few/many).
     "closedDuplicates_one": ("Closed $1 duplicate", "Закрыт $1 дубликат"),
     "closedDuplicates_few": ("Closed $1 duplicates", "Закрыто $1 дубликата"),

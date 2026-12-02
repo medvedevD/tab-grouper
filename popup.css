@@ -20,6 +20,24 @@ button.primary { background: var(--accent); color: var(--accent-text); border: 1
 button.primary:hover:not(:disabled) { filter: brightness(1.08); }
 button.primary kbd { border-color: currentColor; opacity: .75; }
 
+/* Undo the last action */
+button.undo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 12px;
+  background: var(--chip);
+  color: var(--chip-text);
+  border: 0;
+  border-radius: 8px;
+  font-weight: 500;
+}
+button.undo:hover:not(:disabled) { filter: brightness(1.08); }
+button.undo kbd { margin-left: auto; }
+button.undo[hidden] { display: none; }
+
 /* "Don't group this site" */
 button.site {
   width: 100%;

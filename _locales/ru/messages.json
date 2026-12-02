@@ -17,6 +17,9 @@
   "cmdUngroup": {
     "message": "Разгруппировать все вкладки в окне"
   },
+  "cmdUndo": {
+    "message": "Отменить последнее действие"
+  },
   "actionGroup": {
     "message": "Сгруппировать вкладки"
   },
@@ -34,6 +37,18 @@
   },
   "actionUngroup": {
     "message": "Разгруппировать все"
+  },
+  "undo_group": {
+    "message": "Отменить группировку"
+  },
+  "undo_sort": {
+    "message": "Отменить сортировку"
+  },
+  "undo_dedupe": {
+    "message": "Вернуть закрытые дубликаты"
+  },
+  "undo_ungroup": {
+    "message": "Отменить разгруппировку"
   },
   "excludeSite": {
     "message": "Не группировать"
@@ -120,6 +135,15 @@
   },
   "statusNoDuplicates": {
     "message": "Дубликатов нет"
+  },
+  "statusUndoing": {
+    "message": "Отменяю…"
+  },
+  "statusUndone": {
+    "message": "Восстановлено"
+  },
+  "statusNothingToUndo": {
+    "message": "Нечего отменять"
   },
   "closedDuplicates_one": {
     "message": "Закрыт $value$ дубликат",

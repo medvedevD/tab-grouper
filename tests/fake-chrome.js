@@ -19,6 +19,7 @@ export function createFakeChrome() {
   let nextTabId = 1;
   let nextGroupId = 100;
   let settings = {};
+  let session = {};
 
   const reindex = () => tabs.forEach((t, i) => (t.index = i));
   const copy = (t) => ({ ...t });
@@ -45,7 +46,14 @@ export function createFakeChrome() {
   const chrome = {
     runtime: { id: 'test', onMessage: event() },
     commands: { onCommand: event() },
-    storage: { sync: { get: async () => ({ ...settings }) } },
+    storage: {
+      sync: { get: async () => ({ ...settings }) },
+      session: {
+        get: async (key) => (key in session ? { [key]: structuredClone(session[key]) } : {}),
+        set: async (items) => Object.assign(session, structuredClone(items)),
+        remove: async (key) => { delete session[key]; },
+      },
+    },
     windows: {
       get: async (id) => ({ id, type: 'normal' }),
       getLastFocused: async () => ({ id: 1, type: 'normal' }),
@@ -55,6 +63,10 @@ export function createFakeChrome() {
       query: async ({ active } = {}) =>
         tabs.filter((t) => active === undefined || t.active === active).map(copy),
       get: async (id) => copy(byId(id)),
+      create: async ({ url, active = false }) => {
+        const id = helpers.open({ url, active });
+        return copy(byId(id));
+      },
       remove: async (ids) => {
         for (const id of [ids].flat()) byId(id);
         tabs = tabs.filter((t) => ![ids].flat().includes(t.id));
@@ -122,6 +134,7 @@ export function createFakeChrome() {
     reset(urls, newSettings = {}) {
       tabs = [];
       groups.clear();
+      session = {};
       settings = newSettings;
       for (const u of urls) helpers.open(u);
     },

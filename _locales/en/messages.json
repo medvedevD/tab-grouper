@@ -17,6 +17,9 @@
   "cmdUngroup": {
     "message": "Ungroup all tabs in the window"
   },
+  "cmdUndo": {
+    "message": "Undo the last action"
+  },
   "actionGroup": {
     "message": "Group tabs"
   },
@@ -34,6 +37,18 @@
   },
   "actionUngroup": {
     "message": "Ungroup all"
+  },
+  "undo_group": {
+    "message": "Undo grouping"
+  },
+  "undo_sort": {
+    "message": "Undo sorting"
+  },
+  "undo_dedupe": {
+    "message": "Reopen closed duplicates"
+  },
+  "undo_ungroup": {
+    "message": "Undo ungrouping"
   },
   "excludeSite": {
     "message": "Don’t group"
@@ -120,6 +135,15 @@
   },
   "statusNoDuplicates": {
     "message": "No duplicates"
+  },
+  "statusUndoing": {
+    "message": "Undoing…"
+  },
+  "statusUndone": {
+    "message": "Restored"
+  },
+  "statusNothingToUndo": {
+    "message": "Nothing to undo"
   },
   "closedDuplicates_one": {
     "message": "Closed $value$ duplicate",

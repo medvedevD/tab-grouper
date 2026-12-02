@@ -30,14 +30,18 @@ Permissions: `tabs`, `tabGroups` and `storage` (for settings). No network reques
 | Sort tabs by site, without groups | popup button or **Alt+Shift+S** |
 | Close duplicate tabs in the window | popup button or **Alt+Shift+D** |
 | Ungroup all tabs in the window | popup button or **Alt+Shift+U** |
+| Undo the last action | popup button, or set a shortcut for it |
 
 **Sort by site** lines up ungrouped tabs by site name, so all tabs of a site end up next to each other in their original order. Pinned tabs and existing groups are left alone; sorted tabs go after the groups, and browser pages (`chrome://` etc.) go last.
 
 **Close duplicates** closes tabs whose URL (including query and `#hash`) is already open in the same window. It keeps the active copy if there is one, otherwise a pinned one, otherwise the leftmost. Pinned tabs are never closed.
 
+**Undo** reverts the last group, sort, ungroup or close-duplicates action in the window: tabs go back to their old places, groups are recreated with their names, colors and collapsed state, and closed duplicates are reopened. One step per window, available for 10 minutes; actions that changed nothing don't replace it, and auto-grouping isn't recorded. Tabs opened after the action stay where they are.
+
 Clicking the toolbar icon opens a popup with:
 
 - the **Group tabs**, **Sort by site**, **Close duplicates** and **Ungroup all** buttons;
+- an **Undo** button while the last action can still be undone;
 - a **Don't group ‹site›** button for the current tab's site (click again to include the site again);
 - quick settings: auto-grouping, minimum tabs, group name style, group sorting, collapsing, colors;
 - a link to the full settings page.

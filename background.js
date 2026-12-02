@@ -9,7 +9,21 @@ const NO_GROUP = chrome.tabGroups.TAB_GROUP_ID_NONE; // -1
 // ---------- Entry points ----------
 
 // Clicking the toolbar icon opens popup.html; its buttons send messages here.
-const JOBS = { group: groupWindow, ungroup: ungroupWindow, sort: sortWindow, dedupe: closeDuplicates };
+// Bulk actions remember the window's previous layout so they can be undone.
+const JOBS = {
+  group: undoable('group', groupWindow),
+  sort: undoable('sort', sortWindow),
+  dedupe: undoable('dedupe', closeDuplicates),
+  ungroup: undoable('ungroup', ungroupWindow),
+  undo: undoLast,
+};
+const COMMANDS = {
+  'group-tabs': JOBS.group,
+  'sort-tabs': JOBS.sort,
+  'close-duplicates': JOBS.dedupe,
+  'ungroup-tabs': JOBS.ungroup,
+  'undo-last': JOBS.undo,
+};
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || !JOBS[msg?.type]) return false;
@@ -18,10 +32,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 chrome.commands.onCommand.addListener((command, tab) => {
-  if (command === 'group-tabs') enqueue(tab?.windowId, groupWindow);
-  if (command === 'ungroup-tabs') enqueue(tab?.windowId, ungroupWindow);
-  if (command === 'sort-tabs') enqueue(tab?.windowId, sortWindow);
-  if (command === 'close-duplicates') enqueue(tab?.windowId, closeDuplicates);
+  if (COMMANDS[command]) enqueue(tab?.windowId, COMMANDS[command]);
 });
 
 // Runs are strictly sequential, so a double key press can't cause a race.
@@ -279,6 +290,91 @@ async function closeDuplicates(windowId) {
     for (const id of ids) if ((await safe(() => chrome.tabs.remove(id), `close ${id}`)) !== null) closed++;
     return closed;
   }
+}
+
+// ---------- Undo ----------
+
+// One undo step per window, kept in session storage (survives service worker
+// restarts, cleared when the browser closes) and valid for a few minutes.
+const UNDO_TTL_MS = 10 * 60 * 1000;
+const undoKey = (windowId) => `undo:${windowId}`;
+
+async function snapshot(windowId) {
+  const tabs = await chrome.tabs.query({ windowId });
+  tabs.sort((a, b) => a.index - b.index);
+  const groups = await chrome.tabGroups.query({ windowId });
+  return {
+    tabs: tabs.map((t) => ({ id: t.id, url: t.url || t.pendingUrl || '', pinned: t.pinned, groupId: t.groupId })),
+    groups: groups.map(({ id, title, color, collapsed }) => ({ id, title, color, collapsed })),
+  };
+}
+
+// Wraps a bulk action: records the layout before it, unless nothing changed.
+function undoable(action, job) {
+  return async (windowId) => {
+    const before = await safe(() => snapshot(windowId), 'snapshot');
+    const result = await job(windowId);
+    if (!before) return result;
+
+    const after = await safe(() => snapshot(windowId), 'snapshot');
+    if (!after || JSON.stringify(after) === JSON.stringify(before)) return result;
+
+    const alive = new Set(after.tabs.map((t) => t.id));
+    const closedIds = before.tabs.filter((t) => !alive.has(t.id)).map((t) => t.id);
+    await safe(
+      () => chrome.storage.session.set({ [undoKey(windowId)]: { action, at: Date.now(), before, closedIds } }),
+      'save undo',
+    );
+    return result;
+  };
+}
+
+// Restores the layout saved by the last bulk action. Returns the action name or null.
+async function undoLast(windowId) {
+  const key = undoKey(windowId);
+  const { [key]: record } = await chrome.storage.session.get(key);
+  await chrome.storage.session.remove(key);
+  if (!record || Date.now() - record.at > UNDO_TTL_MS || !(await isNormalWindow(windowId))) return null;
+
+  // 1. Reopen tabs the action closed (closing duplicates). Old id -> live id.
+  const liveIds = new Set((await chrome.tabs.query({ windowId })).map((t) => t.id));
+  const idMap = new Map();
+  for (const t of record.before.tabs) {
+    if (liveIds.has(t.id)) {
+      idMap.set(t.id, t.id);
+    } else if (record.closedIds.includes(t.id) && t.url) {
+      const created = await safe(() => chrome.tabs.create({ windowId, url: t.url, active: false }), 'reopen');
+      if (created) idMap.set(t.id, created.id);
+    }
+  }
+
+  // 2. Take the tabs we restore out of their groups. Tabs opened since stay as they are.
+  const restoring = record.before.tabs.filter((t) => !t.pinned && idMap.has(t.id));
+  const restoringIds = new Set(restoring.map((t) => idMap.get(t.id)));
+  const now = await chrome.tabs.query({ windowId });
+  const grouped = now.filter((t) => restoringIds.has(t.id) && t.groupId !== NO_GROUP).map((t) => t.id);
+  if (grouped.length) await safe(() => withRetry(() => chrome.tabs.ungroup(grouped)), 'undo ungroup');
+
+  // 3. Put them back in their old order right after the pinned tabs.
+  const pinnedCount = now.filter((t) => t.pinned).length;
+  const order = restoring.map((t) => idMap.get(t.id));
+  if (order.length) await safe(() => withRetry(() => chrome.tabs.move(order, { index: pinnedCount })), 'undo move');
+
+  // 4. Recreate the old groups with their names, colors and collapsed state.
+  for (const g of record.before.groups) {
+    const ids = restoring.filter((t) => t.groupId === g.id).map((t) => idMap.get(t.id));
+    if (!ids.length) continue;
+    const groupId = await safe(
+      () => withRetry(() => chrome.tabs.group({ tabIds: ids, createProperties: { windowId } })),
+      'undo group',
+    );
+    if (groupId == null) continue;
+    await safe(
+      () => withRetry(() => chrome.tabGroups.update(groupId, { title: g.title, color: g.color, collapsed: g.collapsed })),
+      'undo update',
+    );
+  }
+  return record.action;
 }
 
 // ---------- Ungrouping ----------

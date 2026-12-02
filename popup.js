@@ -82,9 +82,19 @@ $('openOptions').addEventListener('click', () => chrome.runtime.openOptionsPage(
 
 // ---------- Actions ----------
 
+// Shows the Undo button if the last bulk action in this window can still be undone.
+const UNDO_TTL_MS = 10 * 60 * 1000; // same as background.js
+async function renderUndo() {
+  const key = `undo:${win.id}`;
+  const { [key]: record } = await chrome.storage.session.get(key);
+  const fresh = record && Date.now() - record.at < UNDO_TTL_MS;
+  $('undo').hidden = !fresh;
+  if (fresh) $('undoLabel').textContent = t(`undo_${record.action}`);
+}
+
 // doneText may be a function of the job's result (e.g. number of closed tabs).
 async function runJob(type, busyText, doneText) {
-  const buttons = [$('group'), $('sort'), $('dedupe'), $('ungroup')];
+  const buttons = [$('group'), $('sort'), $('dedupe'), $('ungroup'), $('undo')];
   buttons.forEach((b) => (b.disabled = true));
   flash(busyText);
   try {
@@ -96,6 +106,7 @@ async function runJob(type, busyText, doneText) {
     console.warn(err);
   } finally {
     buttons.forEach((b) => (b.disabled = false));
+    await renderUndo();
   }
 }
 
@@ -104,6 +115,8 @@ $('sort').addEventListener('click', () => runJob('sort', t('statusSorting'), t('
 $('dedupe').addEventListener('click', () =>
   runJob('dedupe', t('statusClosing'), (n) => (n ? tPlural('closedDuplicates', n) : t('statusNoDuplicates'))));
 $('ungroup').addEventListener('click', () => runJob('ungroup', t('statusUngrouping'), t('statusDone')));
+$('undo').addEventListener('click', () =>
+  runJob('undo', t('statusUndoing'), (action) => t(action ? 'statusUndone' : 'statusNothingToUndo')));
 
 // Show keyboard shortcuts on the buttons.
 for (const cmd of await chrome.commands.getAll()) {
@@ -112,6 +125,7 @@ for (const cmd of await chrome.commands.getAll()) {
     'sort-tabs': $('sortKey'),
     'close-duplicates': $('dedupeKey'),
     'ungroup-tabs': $('ungroupKey'),
+    'undo-last': $('undoKey'),
   }[cmd.name];
   if (kbd && cmd.shortcut) {
     kbd.textContent = cmd.shortcut;
@@ -120,3 +134,4 @@ for (const cmd of await chrome.commands.getAll()) {
 }
 
 render();
+await renderUndo();
