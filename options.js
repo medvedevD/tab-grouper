@@ -2,6 +2,10 @@
 import {
   DEFAULT_SETTINGS, MIN_TABS_RANGE, normalizeSettings, parseDomainList, parseSuffixList,
 } from './settings.js';
+import { localizePage, t } from './i18n.js';
+
+localizePage();
+document.title = t('optionsTitle');
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
@@ -23,8 +27,8 @@ function readForm() {
   const suffixes = parseSuffixList($('extraSuffixes').value);
   const domains = parseDomainList($('excludedDomains').value, suffixes.values);
 
-  showList('extraSuffixes', suffixes, 'Not a two-part suffix');
-  showList('excludedDomains', domains, 'Could not parse');
+  showList('extraSuffixes', suffixes, 'invalidSuffix');
+  showList('excludedDomains', domains, 'invalidDomain');
 
   return normalizeSettings({
     minTabs: $('minTabs').value,
@@ -35,14 +39,14 @@ function readForm() {
   });
 }
 
-function showList(id, { values, invalid }, errorText) {
+function showList(id, { values, invalid }, errorKey) {
   const preview = $(`${id}Preview`);
   preview.replaceChildren(
     ...values.map((v) => Object.assign(document.createElement('span'), { className: 'chip', textContent: v })),
   );
   const error = $(`${id}Error`);
   error.hidden = invalid.length === 0;
-  error.textContent = invalid.length ? `${errorText}: ${invalid.join(', ')}` : '';
+  error.textContent = invalid.length ? t(errorKey, invalid.join(', ')) : '';
 }
 
 // ---------- Saving ----------
@@ -61,9 +65,9 @@ async function save() {
   const settings = readForm();
   try {
     await chrome.storage.sync.set(settings);
-    flash('Saved');
+    flash(t('statusSaved'));
   } catch (err) {
-    flash(`Could not save: ${err?.message ?? err}`, true);
+    flash(t('statusSaveFailedDetail', err?.message ?? err), true);
   }
 }
 
@@ -92,13 +96,13 @@ form.addEventListener('input', (e) => {
 form.addEventListener('submit', (e) => e.preventDefault());
 
 $('reset').addEventListener('click', async () => {
-  if (!confirm('Reset all settings to their defaults?')) return;
+  if (!confirm(t('resetConfirm'))) return;
   try {
     await chrome.storage.sync.clear();
     render(normalizeSettings());
-    flash('Settings reset');
+    flash(t('statusReset'));
   } catch (err) {
-    flash(`Could not reset: ${err?.message ?? err}`, true);
+    flash(t('statusResetFailed', err?.message ?? err), true);
   }
 });
 
@@ -113,7 +117,7 @@ async function renderShortcuts() {
       const name = Object.assign(document.createElement('span'), { textContent: c.description });
       const key = c.shortcut
         ? Object.assign(document.createElement('kbd'), { textContent: c.shortcut })
-        : Object.assign(document.createElement('span'), { className: 'muted', textContent: 'not set' });
+        : Object.assign(document.createElement('span'), { className: 'muted', textContent: t('shortcutNotSet') });
       li.append(name, key);
       return li;
     });

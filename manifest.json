@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Tab Grouper",
+  "name": "__MSG_extName__",
   "version": "1.4.0",
-  "description": "Groups or sorts your tabs by site using Chrome's native tab groups.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "minimum_chrome_version": "100",
   "permissions": [
     "tabs",
@@ -18,7 +19,7 @@
     "open_in_tab": true
   },
   "action": {
-    "default_title": "Tab Grouper",
+    "default_title": "__MSG_extName__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -36,25 +37,25 @@
       "suggested_key": {
         "default": "Alt+Shift+G"
       },
-      "description": "Group tabs by site"
+      "description": "__MSG_cmdGroup__"
     },
     "sort-tabs": {
       "suggested_key": {
         "default": "Alt+Shift+S"
       },
-      "description": "Sort tabs by site (no grouping)"
+      "description": "__MSG_cmdSort__"
     },
     "close-duplicates": {
       "suggested_key": {
         "default": "Alt+Shift+D"
       },
-      "description": "Close duplicate tabs in the window"
+      "description": "__MSG_cmdDedupe__"
     },
     "ungroup-tabs": {
       "suggested_key": {
         "default": "Alt+Shift+U"
       },
-      "description": "Ungroup all tabs in the window"
+      "description": "__MSG_cmdUngroup__"
     }
   }
 }

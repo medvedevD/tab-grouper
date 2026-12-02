@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Generates _locales/*/messages.json from the table below.
+
+Edit strings here and run `python3 tools/build-locales.py`.
+`$1` in a string becomes a chrome.i18n placeholder.
+"""
+import json
+import pathlib
+
+# key: (English, Russian)
+STRINGS = {
+    # Manifest
+    "extName": ("Tab Grouper", "Tab Grouper"),
+    "extDescription": (
+        "Groups or sorts your tabs by site using Chrome's native tab groups, and closes duplicates.",
+        "Группирует и сортирует вкладки по сайтам через нативные группы Chrome, закрывает дубликаты.",
+    ),
+    "cmdGroup": ("Group tabs by site", "Сгруппировать вкладки по сайтам"),
+    "cmdSort": ("Sort tabs by site (no grouping)", "Отсортировать вкладки по сайтам (без группировки)"),
+    "cmdDedupe": ("Close duplicate tabs in the window", "Закрыть дубликаты вкладок в окне"),
+    "cmdUngroup": ("Ungroup all tabs in the window", "Разгруппировать все вкладки в окне"),
+
+    # Popup: actions
+    "actionGroup": ("Group tabs", "Сгруппировать вкладки"),
+    "actionSort": ("Sort by site", "Отсортировать по сайтам"),
+    "actionSortHint": (
+        "Line up ungrouped tabs by site without creating groups",
+        "Выстроить вкладки вне групп по сайтам, не создавая групп",
+    ),
+    "actionDedupe": ("Close duplicates", "Закрыть дубликаты"),
+    "actionDedupeHint": (
+        "Close tabs whose URL is already open in this window",
+        "Закрыть вкладки, чей адрес уже открыт в этом окне",
+    ),
+    "actionUngroup": ("Ungroup all", "Разгруппировать все"),
+    "excludeSite": ("Don’t group", "Не группировать"),
+    "includeSite": ("Group again:", "Снова группировать"),
+    "excludeSiteHint": ("Add this site to exclusions", "Добавить сайт в исключения"),
+    "includeSiteHint": ("Remove this site from exclusions", "Убрать сайт из исключений"),
+
+    # Popup: quick settings
+    "popupAutoGroup": ("Auto-group new tabs", "Автогруппировка"),
+    "popupMinTabs": ("Minimum tabs", "Минимум вкладок"),
+    "fewer": ("Fewer", "Меньше"),
+    "more": ("More", "Больше"),
+    "groupName": ("Group name", "Название группы"),
+    "popupGroupName": ("Group name", "Название"),
+    "popupSortGroups": ("Sort groups A–Z", "Группы по алфавиту"),
+    "popupCollapse": ("Collapse inactive groups", "Сворачивать неактивные"),
+    "popupKeepColors": ("Keep existing group colors", "Не перекрашивать группы"),
+    "popupAllSettings": (
+        "All settings: exclusions, suffixes, shortcuts →",
+        "Все настройки: исключения, зоны, клавиши →",
+    ),
+
+    # Status messages
+    "statusSaved": ("Saved", "Сохранено"),
+    "statusSaveFailed": ("Could not save", "Не удалось сохранить"),
+    "statusSaveFailedDetail": ("Could not save: $1", "Не удалось сохранить: $1"),
+    "statusSiteExcluded": ("Site excluded", "Сайт исключён"),
+    "statusSiteIncluded": ("Site included again", "Сайт снова группируется"),
+    "statusFailed": ("Failed, see the extension console", "Не получилось, см. консоль расширения"),
+    "statusNoResponse": ("Background script did not respond", "Фоновый скрипт не ответил"),
+    "statusGrouping": ("Grouping…", "Группирую…"),
+    "statusSorting": ("Sorting…", "Сортирую…"),
+    "statusClosing": ("Closing…", "Закрываю…"),
+    "statusUngrouping": ("Ungrouping…", "Разгруппировываю…"),
+    "statusDone": ("Done", "Готово"),
+    "statusNoDuplicates": ("No duplicates", "Дубликатов нет"),
+    # Plural forms, picked with Intl.PluralRules (Russian has one/few/many).
+    "closedDuplicates_one": ("Closed $1 duplicate", "Закрыт $1 дубликат"),
+    "closedDuplicates_few": ("Closed $1 duplicates", "Закрыто $1 дубликата"),
+    "closedDuplicates_many": ("Closed $1 duplicates", "Закрыто $1 дубликатов"),
+    "closedDuplicates_other": ("Closed $1 duplicates", "Закрыто $1 дубликата"),
+    "statusReset": ("Settings reset", "Настройки сброшены"),
+    "statusResetFailed": ("Could not reset: $1", "Не удалось сбросить: $1"),
+
+    # Options page
+    "optionsTitle": ("Tab Grouper — Settings", "Tab Grouper — настройки"),
+    "optionsSubtitle": (
+        "Changes apply the next time you group or sort tabs.",
+        "Изменения применяются при следующей группировке или сортировке.",
+    ),
+    "sectionGrouping": ("Grouping", "Группировка"),
+    "autoGroupTitle": ("Auto-group new tabs", "Автоматически группировать вкладки"),
+    "autoGroupDesc": (
+        "When a tab opens a site, it joins that site's group. The group is created once the site has enough tabs. Tabs in your own groups are left alone.",
+        "Когда вкладка открывает сайт, она попадает в группу этого сайта. Группа создаётся, когда у сайта набирается достаточно вкладок. Вкладки в ваших собственных группах не трогаются.",
+    ),
+    "minTabsTitle": ("Minimum tabs per group", "Минимум вкладок для группы"),
+    "minTabsDesc": ("Sites with fewer tabs stay ungrouped.", "Сайты с меньшим числом вкладок остаются вне групп."),
+    "excludedTitle": ("Never group these sites", "Не группировать сайты"),
+    "excludedDescHtml": (
+        "One per line. You can paste a URL or a subdomain: <code>mail.google.com</code> excludes all of <code>google.com</code>.",
+        "По одному на строку. Можно вставить ссылку или поддомен: <code>mail.google.com</code> исключит весь <code>google.com</code>.",
+    ),
+    "sectionNames": ("Names and colors", "Названия и цвета"),
+    "keepColorsTitle": ("Keep existing group colors", "Не перекрашивать существующие группы"),
+    "keepColorsDesc": (
+        "Keeps colors you picked by hand. New groups still get a color based on the domain.",
+        "Сохраняет цвет, который вы выбрали вручную. Новые группы всё равно получают цвет по домену.",
+    ),
+    "sectionOrder": ("Order and layout", "Порядок и вид"),
+    "sortGroupsTitle": ("Sort groups alphabetically", "Сортировать группы по алфавиту"),
+    "sortGroupsDesc": (
+        "Groups go right after pinned tabs; ungrouped tabs go to the end.",
+        "Группы встают сразу после закреплённых вкладок, остальные вкладки — в конце.",
+    ),
+    "collapseTitle": ("Collapse inactive groups", "Сворачивать неактивные группы"),
+    "collapseDesc": (
+        "Only the group with the current tab stays expanded.",
+        "Раскрытой остаётся только группа с текущей вкладкой.",
+    ),
+    "sectionSuffixes": ("Two-part domain suffixes", "Составные доменные зоны"),
+    "suffixesTitle": ("Extra suffixes", "Дополнительные суффиксы"),
+    "suffixesDescHtml": (
+        "Two-part suffixes missing from the built-in list. For example, with <code>com.ng</code> the address <code>shop.jumia.com.ng</code> goes to the <code>jumia</code> group instead of <code>com</code>.",
+        "Зоны из двух частей, которых нет во встроенном списке. Например, с <code>com.ng</code> адрес <code>shop.jumia.com.ng</code> попадёт в группу <code>jumia</code>, а не <code>com</code>.",
+    ),
+    "invalidSuffix": ("Not a two-part suffix: $1", "Не похоже на зону из двух частей: $1"),
+    "invalidDomain": ("Could not parse: $1", "Не удалось распознать: $1"),
+    "sectionShortcuts": ("Keyboard shortcuts", "Горячие клавиши"),
+    "changeShortcuts": ("Change in chrome://extensions/shortcuts", "Изменить в chrome://extensions/shortcuts"),
+    "shortcutNotSet": ("not set", "не назначено"),
+    "resetSettings": ("Reset settings", "Сбросить настройки"),
+    "resetConfirm": ("Reset all settings to their defaults?", "Вернуть все настройки по умолчанию?"),
+}
+
+
+def entry(text):
+    if "$1" not in text:
+        return {"message": text}
+    return {"message": text.replace("$1", "$value$"), "placeholders": {"value": {"content": "$1"}}}
+
+
+root = pathlib.Path(__file__).resolve().parent.parent / "_locales"
+for i, lang in enumerate(["en", "ru"]):
+    data = {key: entry(pair[i]) for key, pair in STRINGS.items()}
+    out = root / lang / "messages.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{out.relative_to(root.parent)}: {len(data)} messages")

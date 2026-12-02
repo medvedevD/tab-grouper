@@ -16,16 +16,16 @@
 
   <div class="actions">
     <button type="button" id="group" class="primary">
-      <span>Group tabs</span><kbd id="groupKey" hidden></kbd>
+      <span data-i18n="actionGroup">Group tabs</span><kbd id="groupKey" hidden></kbd>
     </button>
-    <button type="button" id="sort" class="secondary" title="Line up ungrouped tabs by site without creating groups">
-      <span>Sort by site</span><kbd id="sortKey" hidden></kbd>
+    <button type="button" id="sort" class="secondary" data-i18n-title="actionSortHint">
+      <span data-i18n="actionSort">Sort by site</span><kbd id="sortKey" hidden></kbd>
     </button>
-    <button type="button" id="dedupe" class="secondary" title="Close tabs whose URL is already open in this window">
-      <span>Close duplicates</span><kbd id="dedupeKey" hidden></kbd>
+    <button type="button" id="dedupe" class="secondary" data-i18n-title="actionDedupeHint">
+      <span data-i18n="actionDedupe">Close duplicates</span><kbd id="dedupeKey" hidden></kbd>
     </button>
     <button type="button" id="ungroup" class="secondary">
-      <span>Ungroup all</span><kbd id="ungroupKey" hidden></kbd>
+      <span data-i18n="actionUngroup">Ungroup all</span><kbd id="ungroupKey" hidden></kbd>
     </button>
   </div>
 
@@ -33,21 +33,21 @@
 
   <section>
     <label class="row" for="autoGroup">
-      <span class="title">Auto-group new tabs</span>
+      <span class="title" data-i18n="popupAutoGroup">Auto-group new tabs</span>
       <input id="autoGroup" type="checkbox" class="switch">
     </label>
 
     <div class="row">
-      <span class="title">Minimum tabs</span>
+      <span class="title" data-i18n="popupMinTabs">Minimum tabs</span>
       <div class="stepper">
-        <button type="button" id="minDown" aria-label="Fewer">−</button>
+        <button type="button" id="minDown" data-i18n-aria-label="fewer">−</button>
         <output id="minTabs">2</output>
-        <button type="button" id="minUp" aria-label="More">+</button>
+        <button type="button" id="minUp" data-i18n-aria-label="more">+</button>
       </div>
     </div>
 
     <div class="row">
-      <span class="title">Group name</span>
+      <span class="title" data-i18n="popupGroupName">Group name</span>
       <div class="segmented" role="radiogroup">
         <label><input type="radio" name="titleStyle" value="name"><span>google</span></label>
         <label><input type="radio" name="titleStyle" value="domain"><span>google.com</span></label>
@@ -55,19 +55,19 @@
     </div>
 
     <label class="row" for="sortGroups">
-      <span class="title">Sort groups A–Z</span>
+      <span class="title" data-i18n="popupSortGroups">Sort groups A–Z</span>
       <input id="sortGroups" type="checkbox" class="switch">
     </label>
     <label class="row" for="collapseInactive">
-      <span class="title">Collapse inactive groups</span>
+      <span class="title" data-i18n="popupCollapse">Collapse inactive groups</span>
       <input id="collapseInactive" type="checkbox" class="switch">
     </label>
     <label class="row" for="keepExistingColors">
-      <span class="title">Keep existing group colors</span>
+      <span class="title" data-i18n="popupKeepColors">Keep existing group colors</span>
       <input id="keepExistingColors" type="checkbox" class="switch">
     </label>
   </section>
 
-  <button type="button" id="openOptions" class="link">All settings: exclusions, suffixes, shortcuts →</button>
+  <button type="button" id="openOptions" class="link" data-i18n="popupAllSettings">All settings: exclusions, suffixes, shortcuts →</button>
 </body>
 </html>

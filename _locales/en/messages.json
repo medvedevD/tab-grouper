@@ -1,0 +1,258 @@
+{
+  "extName": {
+    "message": "Tab Grouper"
+  },
+  "extDescription": {
+    "message": "Groups or sorts your tabs by site using Chrome's native tab groups, and closes duplicates."
+  },
+  "cmdGroup": {
+    "message": "Group tabs by site"
+  },
+  "cmdSort": {
+    "message": "Sort tabs by site (no grouping)"
+  },
+  "cmdDedupe": {
+    "message": "Close duplicate tabs in the window"
+  },
+  "cmdUngroup": {
+    "message": "Ungroup all tabs in the window"
+  },
+  "actionGroup": {
+    "message": "Group tabs"
+  },
+  "actionSort": {
+    "message": "Sort by site"
+  },
+  "actionSortHint": {
+    "message": "Line up ungrouped tabs by site without creating groups"
+  },
+  "actionDedupe": {
+    "message": "Close duplicates"
+  },
+  "actionDedupeHint": {
+    "message": "Close tabs whose URL is already open in this window"
+  },
+  "actionUngroup": {
+    "message": "Ungroup all"
+  },
+  "excludeSite": {
+    "message": "Don’t group"
+  },
+  "includeSite": {
+    "message": "Group again:"
+  },
+  "excludeSiteHint": {
+    "message": "Add this site to exclusions"
+  },
+  "includeSiteHint": {
+    "message": "Remove this site from exclusions"
+  },
+  "popupAutoGroup": {
+    "message": "Auto-group new tabs"
+  },
+  "popupMinTabs": {
+    "message": "Minimum tabs"
+  },
+  "fewer": {
+    "message": "Fewer"
+  },
+  "more": {
+    "message": "More"
+  },
+  "groupName": {
+    "message": "Group name"
+  },
+  "popupGroupName": {
+    "message": "Group name"
+  },
+  "popupSortGroups": {
+    "message": "Sort groups A–Z"
+  },
+  "popupCollapse": {
+    "message": "Collapse inactive groups"
+  },
+  "popupKeepColors": {
+    "message": "Keep existing group colors"
+  },
+  "popupAllSettings": {
+    "message": "All settings: exclusions, suffixes, shortcuts →"
+  },
+  "statusSaved": {
+    "message": "Saved"
+  },
+  "statusSaveFailed": {
+    "message": "Could not save"
+  },
+  "statusSaveFailedDetail": {
+    "message": "Could not save: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusSiteExcluded": {
+    "message": "Site excluded"
+  },
+  "statusSiteIncluded": {
+    "message": "Site included again"
+  },
+  "statusFailed": {
+    "message": "Failed, see the extension console"
+  },
+  "statusNoResponse": {
+    "message": "Background script did not respond"
+  },
+  "statusGrouping": {
+    "message": "Grouping…"
+  },
+  "statusSorting": {
+    "message": "Sorting…"
+  },
+  "statusClosing": {
+    "message": "Closing…"
+  },
+  "statusUngrouping": {
+    "message": "Ungrouping…"
+  },
+  "statusDone": {
+    "message": "Done"
+  },
+  "statusNoDuplicates": {
+    "message": "No duplicates"
+  },
+  "closedDuplicates_one": {
+    "message": "Closed $value$ duplicate",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "closedDuplicates_few": {
+    "message": "Closed $value$ duplicates",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "closedDuplicates_many": {
+    "message": "Closed $value$ duplicates",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "closedDuplicates_other": {
+    "message": "Closed $value$ duplicates",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusReset": {
+    "message": "Settings reset"
+  },
+  "statusResetFailed": {
+    "message": "Could not reset: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "Tab Grouper — Settings"
+  },
+  "optionsSubtitle": {
+    "message": "Changes apply the next time you group or sort tabs."
+  },
+  "sectionGrouping": {
+    "message": "Grouping"
+  },
+  "autoGroupTitle": {
+    "message": "Auto-group new tabs"
+  },
+  "autoGroupDesc": {
+    "message": "When a tab opens a site, it joins that site's group. The group is created once the site has enough tabs. Tabs in your own groups are left alone."
+  },
+  "minTabsTitle": {
+    "message": "Minimum tabs per group"
+  },
+  "minTabsDesc": {
+    "message": "Sites with fewer tabs stay ungrouped."
+  },
+  "excludedTitle": {
+    "message": "Never group these sites"
+  },
+  "excludedDescHtml": {
+    "message": "One per line. You can paste a URL or a subdomain: <code>mail.google.com</code> excludes all of <code>google.com</code>."
+  },
+  "sectionNames": {
+    "message": "Names and colors"
+  },
+  "keepColorsTitle": {
+    "message": "Keep existing group colors"
+  },
+  "keepColorsDesc": {
+    "message": "Keeps colors you picked by hand. New groups still get a color based on the domain."
+  },
+  "sectionOrder": {
+    "message": "Order and layout"
+  },
+  "sortGroupsTitle": {
+    "message": "Sort groups alphabetically"
+  },
+  "sortGroupsDesc": {
+    "message": "Groups go right after pinned tabs; ungrouped tabs go to the end."
+  },
+  "collapseTitle": {
+    "message": "Collapse inactive groups"
+  },
+  "collapseDesc": {
+    "message": "Only the group with the current tab stays expanded."
+  },
+  "sectionSuffixes": {
+    "message": "Two-part domain suffixes"
+  },
+  "suffixesTitle": {
+    "message": "Extra suffixes"
+  },
+  "suffixesDescHtml": {
+    "message": "Two-part suffixes missing from the built-in list. For example, with <code>com.ng</code> the address <code>shop.jumia.com.ng</code> goes to the <code>jumia</code> group instead of <code>com</code>."
+  },
+  "invalidSuffix": {
+    "message": "Not a two-part suffix: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidDomain": {
+    "message": "Could not parse: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionShortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "changeShortcuts": {
+    "message": "Change in chrome://extensions/shortcuts"
+  },
+  "shortcutNotSet": {
+    "message": "not set"
+  },
+  "resetSettings": {
+    "message": "Reset settings"
+  },
+  "resetConfirm": {
+    "message": "Reset all settings to their defaults?"
+  }
+}

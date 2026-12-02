@@ -8,6 +8,8 @@ A Chrome extension (Manifest V3) that groups the tabs in the current window by s
 - Running it again adds new tabs to the existing groups instead of creating duplicates.
 - Optional auto-grouping puts tabs into their site's group as you browse.
 
+The interface is available in English and Russian and follows Chrome's language.
+
 Permissions: `tabs`, `tabGroups` and `storage` (for settings). No network requests, no analytics, no dependencies, no build step.
 
 ## Install
@@ -82,6 +84,16 @@ Then reload the extension in `chrome://extensions`. To lock the behavior in, add
 
 Only two-part suffixes are supported: `shop.example.com.br` becomes `example.com.br`.
 
+## Translations
+
+UI strings live in `_locales/<lang>/messages.json`, generated from the table in `tools/build-locales.py`. To change a string or add a language, edit that table (add a column for a new language and its code to the `for` loop) and run:
+
+```bash
+python3 tools/build-locales.py
+```
+
+`tests/locales.test.js` checks that every locale has the same keys and that every key used by the pages exists. Plural forms use `key_one`, `key_few`, `key_many` and `key_other`, picked with `Intl.PluralRules`.
+
 ## Tests
 
 Domain detection, duplicate detection and settings parsing are pure modules with no Chrome APIs and have unit tests. `background.js` is covered by integration tests that run it against an in-memory model of the `chrome.tabs` and `chrome.tabGroups` APIs (`tests/fake-chrome.js`). Run everything with Node 20+:
@@ -99,10 +111,14 @@ tab-grouper/
   domain.js              eTLD+1, group title, group color, sort order (pure functions)
   duplicates.js          duplicate tab detection (pure function)
   settings.js            default settings, validation, list parsing (pure functions)
+  i18n.js                localization helpers (chrome.i18n + data-i18n attributes)
   popup.html/.css/.js    toolbar popup
   options.html/.css/.js  full settings page
   tests/                 unit tests for the pure modules
   icons/                 16/48/128 px icons
+  _locales/              UI strings (en, ru)
+  tools/build-locales.py generates _locales from one table
+  .github/workflows/     CI: manifest check, syntax check, tests
   package.json           only "type": "module" for Node; Chrome ignores it
 ```
 

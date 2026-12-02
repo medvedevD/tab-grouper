@@ -1,0 +1,258 @@
+{
+  "extName": {
+    "message": "Tab Grouper"
+  },
+  "extDescription": {
+    "message": "Группирует и сортирует вкладки по сайтам через нативные группы Chrome, закрывает дубликаты."
+  },
+  "cmdGroup": {
+    "message": "Сгруппировать вкладки по сайтам"
+  },
+  "cmdSort": {
+    "message": "Отсортировать вкладки по сайтам (без группировки)"
+  },
+  "cmdDedupe": {
+    "message": "Закрыть дубликаты вкладок в окне"
+  },
+  "cmdUngroup": {
+    "message": "Разгруппировать все вкладки в окне"
+  },
+  "actionGroup": {
+    "message": "Сгруппировать вкладки"
+  },
+  "actionSort": {
+    "message": "Отсортировать по сайтам"
+  },
+  "actionSortHint": {
+    "message": "Выстроить вкладки вне групп по сайтам, не создавая групп"
+  },
+  "actionDedupe": {
+    "message": "Закрыть дубликаты"
+  },
+  "actionDedupeHint": {
+    "message": "Закрыть вкладки, чей адрес уже открыт в этом окне"
+  },
+  "actionUngroup": {
+    "message": "Разгруппировать все"
+  },
+  "excludeSite": {
+    "message": "Не группировать"
+  },
+  "includeSite": {
+    "message": "Снова группировать"
+  },
+  "excludeSiteHint": {
+    "message": "Добавить сайт в исключения"
+  },
+  "includeSiteHint": {
+    "message": "Убрать сайт из исключений"
+  },
+  "popupAutoGroup": {
+    "message": "Автогруппировка"
+  },
+  "popupMinTabs": {
+    "message": "Минимум вкладок"
+  },
+  "fewer": {
+    "message": "Меньше"
+  },
+  "more": {
+    "message": "Больше"
+  },
+  "groupName": {
+    "message": "Название группы"
+  },
+  "popupGroupName": {
+    "message": "Название"
+  },
+  "popupSortGroups": {
+    "message": "Группы по алфавиту"
+  },
+  "popupCollapse": {
+    "message": "Сворачивать неактивные"
+  },
+  "popupKeepColors": {
+    "message": "Не перекрашивать группы"
+  },
+  "popupAllSettings": {
+    "message": "Все настройки: исключения, зоны, клавиши →"
+  },
+  "statusSaved": {
+    "message": "Сохранено"
+  },
+  "statusSaveFailed": {
+    "message": "Не удалось сохранить"
+  },
+  "statusSaveFailedDetail": {
+    "message": "Не удалось сохранить: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusSiteExcluded": {
+    "message": "Сайт исключён"
+  },
+  "statusSiteIncluded": {
+    "message": "Сайт снова группируется"
+  },
+  "statusFailed": {
+    "message": "Не получилось, см. консоль расширения"
+  },
+  "statusNoResponse": {
+    "message": "Фоновый скрипт не ответил"
+  },
+  "statusGrouping": {
+    "message": "Группирую…"
+  },
+  "statusSorting": {
+    "message": "Сортирую…"
+  },
+  "statusClosing": {
+    "message": "Закрываю…"
+  },
+  "statusUngrouping": {
+    "message": "Разгруппировываю…"
+  },
+  "statusDone": {
+    "message": "Готово"
+  },
+  "statusNoDuplicates": {
+    "message": "Дубликатов нет"
+  },
+  "closedDuplicates_one": {
+    "message": "Закрыт $value$ дубликат",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "closedDuplicates_few": {
+    "message": "Закрыто $value$ дубликата",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "closedDuplicates_many": {
+    "message": "Закрыто $value$ дубликатов",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "closedDuplicates_other": {
+    "message": "Закрыто $value$ дубликата",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusReset": {
+    "message": "Настройки сброшены"
+  },
+  "statusResetFailed": {
+    "message": "Не удалось сбросить: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "Tab Grouper — настройки"
+  },
+  "optionsSubtitle": {
+    "message": "Изменения применяются при следующей группировке или сортировке."
+  },
+  "sectionGrouping": {
+    "message": "Группировка"
+  },
+  "autoGroupTitle": {
+    "message": "Автоматически группировать вкладки"
+  },
+  "autoGroupDesc": {
+    "message": "Когда вкладка открывает сайт, она попадает в группу этого сайта. Группа создаётся, когда у сайта набирается достаточно вкладок. Вкладки в ваших собственных группах не трогаются."
+  },
+  "minTabsTitle": {
+    "message": "Минимум вкладок для группы"
+  },
+  "minTabsDesc": {
+    "message": "Сайты с меньшим числом вкладок остаются вне групп."
+  },
+  "excludedTitle": {
+    "message": "Не группировать сайты"
+  },
+  "excludedDescHtml": {
+    "message": "По одному на строку. Можно вставить ссылку или поддомен: <code>mail.google.com</code> исключит весь <code>google.com</code>."
+  },
+  "sectionNames": {
+    "message": "Названия и цвета"
+  },
+  "keepColorsTitle": {
+    "message": "Не перекрашивать существующие группы"
+  },
+  "keepColorsDesc": {
+    "message": "Сохраняет цвет, который вы выбрали вручную. Новые группы всё равно получают цвет по домену."
+  },
+  "sectionOrder": {
+    "message": "Порядок и вид"
+  },
+  "sortGroupsTitle": {
+    "message": "Сортировать группы по алфавиту"
+  },
+  "sortGroupsDesc": {
+    "message": "Группы встают сразу после закреплённых вкладок, остальные вкладки — в конце."
+  },
+  "collapseTitle": {
+    "message": "Сворачивать неактивные группы"
+  },
+  "collapseDesc": {
+    "message": "Раскрытой остаётся только группа с текущей вкладкой."
+  },
+  "sectionSuffixes": {
+    "message": "Составные доменные зоны"
+  },
+  "suffixesTitle": {
+    "message": "Дополнительные суффиксы"
+  },
+  "suffixesDescHtml": {
+    "message": "Зоны из двух частей, которых нет во встроенном списке. Например, с <code>com.ng</code> адрес <code>shop.jumia.com.ng</code> попадёт в группу <code>jumia</code>, а не <code>com</code>."
+  },
+  "invalidSuffix": {
+    "message": "Не похоже на зону из двух частей: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidDomain": {
+    "message": "Не удалось распознать: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionShortcuts": {
+    "message": "Горячие клавиши"
+  },
+  "changeShortcuts": {
+    "message": "Изменить в chrome://extensions/shortcuts"
+  },
+  "shortcutNotSet": {
+    "message": "не назначено"
+  },
+  "resetSettings": {
+    "message": "Сбросить настройки"
+  },
+  "resetConfirm": {
+    "message": "Вернуть все настройки по умолчанию?"
+  }
+}

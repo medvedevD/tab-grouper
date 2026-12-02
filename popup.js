@@ -1,6 +1,9 @@
 // Toolbar popup: run actions and change quick settings.
 import { MIN_TABS_RANGE, normalizeSettings } from './settings.js';
 import { getRegistrableDomain } from './domain.js';
+import { localizePage, t, tPlural } from './i18n.js';
+
+localizePage();
 
 const $ = (id) => document.getElementById(id);
 const SWITCHES = ['autoGroup', 'sortGroups', 'collapseInactive', 'keepExistingColors'];
@@ -28,8 +31,8 @@ function renderExclude() {
   if (btn.hidden) return;
   const excluded = settings.excludedDomains.includes(domain);
   const name = Object.assign(document.createElement('b'), { textContent: domain });
-  btn.replaceChildren(excluded ? 'Group again: ' : 'Don’t group ', name);
-  btn.title = excluded ? 'Remove this site from exclusions' : 'Add this site to exclusions';
+  btn.replaceChildren(`${t(excluded ? 'includeSite' : 'excludeSite')} `, name);
+  btn.title = t(excluded ? 'includeSiteHint' : 'excludeSiteHint');
   btn.dataset.domain = domain;
   btn.dataset.excluded = String(excluded);
 }
@@ -46,14 +49,14 @@ function flash(text, isError = false) {
 
 // ---------- Settings ----------
 
-async function patch(changes, message = 'Saved') {
+async function patch(changes, message = t('statusSaved')) {
   settings = normalizeSettings({ ...settings, ...changes });
   render();
   try {
     await chrome.storage.sync.set(settings);
     flash(message);
   } catch (err) {
-    flash('Could not save', true);
+    flash(t('statusSaveFailed'), true);
     console.warn(err);
   }
 }
@@ -72,7 +75,7 @@ $('exclude').addEventListener('click', (e) => {
   const list = excluded === 'true'
     ? settings.excludedDomains.filter((d) => d !== domain)
     : [...settings.excludedDomains, domain];
-  patch({ excludedDomains: list }, excluded === 'true' ? 'Site included again' : 'Site excluded');
+  patch({ excludedDomains: list }, t(excluded === 'true' ? 'statusSiteIncluded' : 'statusSiteExcluded'));
 });
 
 $('openOptions').addEventListener('click', () => chrome.runtime.openOptionsPage());
@@ -87,20 +90,20 @@ async function runJob(type, busyText, doneText) {
   try {
     const res = await chrome.runtime.sendMessage({ type, windowId: win.id });
     if (res?.ok) flash(typeof doneText === 'function' ? doneText(res.result) : doneText);
-    else flash('Failed, see the extension console', true);
+    else flash(t('statusFailed'), true);
   } catch (err) {
-    flash('Background script did not respond', true);
+    flash(t('statusNoResponse'), true);
     console.warn(err);
   } finally {
     buttons.forEach((b) => (b.disabled = false));
   }
 }
 
-$('group').addEventListener('click', () => runJob('group', 'Grouping…', 'Done'));
-$('sort').addEventListener('click', () => runJob('sort', 'Sorting…', 'Done'));
+$('group').addEventListener('click', () => runJob('group', t('statusGrouping'), t('statusDone')));
+$('sort').addEventListener('click', () => runJob('sort', t('statusSorting'), t('statusDone')));
 $('dedupe').addEventListener('click', () =>
-  runJob('dedupe', 'Closing…', (n) => (n ? `Closed ${n} duplicate${n === 1 ? '' : 's'}` : 'No duplicates')));
-$('ungroup').addEventListener('click', () => runJob('ungroup', 'Ungrouping…', 'Done'));
+  runJob('dedupe', t('statusClosing'), (n) => (n ? tPlural('closedDuplicates', n) : t('statusNoDuplicates'))));
+$('ungroup').addEventListener('click', () => runJob('ungroup', t('statusUngrouping'), t('statusDone')));
 
 // Show keyboard shortcuts on the buttons.
 for (const cmd of await chrome.commands.getAll()) {
