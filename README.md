@@ -14,6 +14,10 @@ Permissions: `tabs`, `tabGroups` and `storage` (for settings). No network reques
 
 ## Install
 
+**From a release:** download `tab-grouper-<version>.zip` from the [Releases](https://github.com/medvedevD/tab-grouper/releases) page, unzip it, then follow steps 2–4 below and select the unzipped folder.
+
+**From source:**
+
 1. Clone the repository:
    ```bash
    git clone https://github.com/medvedevD/tab-grouper.git
@@ -118,6 +122,13 @@ Domain detection, duplicate detection and settings parsing are pure modules with
 node --test
 ```
 
+## Releasing
+
+1. Bump `version` in `manifest.json` and commit.
+2. Tag and push: `git tag v1.5.0 && git push origin v1.5.0`.
+
+The **Release** workflow checks that the tag matches the manifest version, runs the tests, builds the zip with `tools/package.sh` and publishes a GitHub release with it. To build the zip locally, run `sh tools/package.sh`; it lands in `dist/`.
+
 ## Project layout
 
 ```
@@ -135,7 +146,8 @@ tab-grouper/
   icons/                 16/48/128 px icons
   _locales/              UI strings (en, ru)
   tools/build-locales.py generates _locales from one table
-  .github/workflows/     CI: manifest check, syntax check, tests
+  tools/package.sh       builds the release zip
+  .github/workflows/     CI (tests on every push) and Release (zip on tags)
   package.json           only "type": "module" for Node; Chrome ignores it
 ```
 
