@@ -3,7 +3,7 @@ import { MIN_TABS_RANGE, normalizeSettings } from './settings.js';
 import { getRegistrableDomain } from './domain.js';
 
 const $ = (id) => document.getElementById(id);
-const SWITCHES = ['sortGroups', 'collapseInactive', 'keepExistingColors'];
+const SWITCHES = ['autoGroup', 'sortGroups', 'collapseInactive', 'keepExistingColors'];
 
 let settings = normalizeSettings(await chrome.storage.sync.get(null));
 const win = await chrome.windows.getCurrent();

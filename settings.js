@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sortGroups: true,           // groups in alphabetical order at the start of the window
   keepExistingColors: false,  // don't recolor groups that already exist
   collapseInactive: false,    // collapse every group except the active one
+  autoGroup: false,           // put tabs into their site's group as they open or navigate
   excludedDomains: [],        // sites that are never grouped
   extraSuffixes: [],          // custom two-part suffixes like com.ng
 });
@@ -30,6 +31,7 @@ export function normalizeSettings(raw = {}) {
     sortGroups: bool(raw.sortGroups, d.sortGroups),
     keepExistingColors: bool(raw.keepExistingColors, d.keepExistingColors),
     collapseInactive: bool(raw.collapseInactive, d.collapseInactive),
+    autoGroup: bool(raw.autoGroup, d.autoGroup),
     excludedDomains: list(raw.excludedDomains),
     extraSuffixes: list(raw.extraSuffixes),
   };

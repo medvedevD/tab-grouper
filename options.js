@@ -5,7 +5,7 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
-const SWITCHES = ['sortGroups', 'keepExistingColors', 'collapseInactive'];
+const SWITCHES = ['autoGroup', 'sortGroups', 'keepExistingColors', 'collapseInactive'];
 
 // ---------- Filling the form ----------
 

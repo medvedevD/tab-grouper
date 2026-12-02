@@ -6,6 +6,7 @@ A Chrome extension (Manifest V3) that groups the tabs in the current window by s
 - Sites with a single tab, pinned tabs and browser pages (`chrome://`, `about:`, `file://` etc.) are not grouped.
 - Groups are sorted alphabetically right after the pinned tabs. A group's color depends only on its domain, so a site always gets the same color.
 - Running it again adds new tabs to the existing groups instead of creating duplicates.
+- Optional auto-grouping puts tabs into their site's group as you browse.
 
 Permissions: `tabs`, `tabGroups` and `storage` (for settings). No network requests, no analytics, no dependencies, no build step.
 
@@ -36,7 +37,7 @@ Clicking the toolbar icon opens a popup with:
 
 - the **Group tabs**, **Sort by site**, **Close duplicates** and **Ungroup all** buttons;
 - a **Don't group ‹site›** button for the current tab's site (click again to include the site again);
-- quick settings: minimum tabs, group name style, group sorting, collapsing, colors;
+- quick settings: auto-grouping, minimum tabs, group name style, group sorting, collapsing, colors;
 - a link to the full settings page.
 
 ## Settings
@@ -45,6 +46,7 @@ Quick settings live in the popup. The full settings page (with the exclusion and
 
 | Setting | Default |
 |---|---|
+| Auto-group new tabs | off |
 | Minimum tabs a site needs for a group (2–20) | 2 |
 | Never group these sites: domains, subdomains or URLs | empty |
 | Group name: `google` or `google.com` | `google` |
@@ -54,6 +56,8 @@ Quick settings live in the popup. The full settings page (with the exclusion and
 | Extra two-part suffixes | empty |
 
 If a site is excluded, or has fewer tabs than the minimum, its tabs leave the group with its name on the next run.
+
+**Auto-group new tabs**: when a tab opens a URL, it joins its site's group; once a site reaches the minimum number of tabs, a group is created for it. A tab that navigates to another site leaves the old site's group. Tabs in your own groups (any title that isn't a site name) are never moved, and auto-grouping doesn't reorder groups or collapse them.
 
 **Reset settings** at the bottom of the page restores the defaults.
 
@@ -80,7 +84,7 @@ Only two-part suffixes are supported: `shop.example.com.br` becomes `example.com
 
 ## Tests
 
-Domain detection (`domain.js`) and settings parsing (`settings.js`) are pure modules with no Chrome APIs. Run the tests with Node 18+:
+Domain detection, duplicate detection and settings parsing are pure modules with no Chrome APIs and have unit tests. `background.js` is covered by integration tests that run it against an in-memory model of the `chrome.tabs` and `chrome.tabGroups` APIs (`tests/fake-chrome.js`). Run everything with Node 20+:
 
 ```bash
 node --test

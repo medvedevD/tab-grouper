@@ -1,0 +1,128 @@
+// Integration tests: background.js running against an in-memory Chrome model.
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { createFakeChrome } from './fake-chrome.js';
+
+const fake = createFakeChrome();
+
+before(async () => {
+  globalThis.chrome = fake.chrome;
+  await import('../background.js');
+});
+
+const AUTO_WAIT_MS = 800; // a bit longer than AUTO_DELAY_MS in background.js
+
+test('group: alphabetical groups after pinned tabs, singles at the end', async () => {
+  fake.reset([
+    { url: 'https://pinned.com/', pinned: true },
+    'https://youtube.com/a',
+    'https://mail.google.com/',
+    'https://single.org/',
+    'https://www.youtube.com/b',
+    'chrome://settings',
+    'https://docs.google.com/',
+  ]);
+  const res = await fake.send('group');
+  assert.equal(res.ok, true);
+  assert.deepEqual(fake.layout(), [
+    '*pinned.com',
+    '[google] mail.google.com',
+    '[google] docs.google.com',
+    '[youtube] youtube.com/a',
+    '[youtube] www.youtube.com/b',
+    'single.org',
+    'chrome://settings',
+  ]);
+});
+
+test('group: running twice is idempotent', async () => {
+  fake.reset(['https://a.com/1', 'https://b.com/1', 'https://a.com/2', 'https://b.com/2']);
+  await fake.send('group');
+  const first = fake.layout();
+  const groupCount = fake.groups().length;
+  await fake.send('group');
+  assert.deepEqual(fake.layout(), first);
+  assert.equal(fake.groups().length, groupCount);
+});
+
+test('group: respects excluded sites and minimum tabs', async () => {
+  fake.reset(
+    ['https://a.com/1', 'https://a.com/2', 'https://b.com/1', 'https://b.com/2', 'https://b.com/3'],
+    { excludedDomains: ['a.com'], minTabs: 3 },
+  );
+  await fake.send('group');
+  assert.deepEqual(fake.layout(), ['[b] b.com/1', '[b] b.com/2', '[b] b.com/3', 'a.com/1', 'a.com/2']);
+});
+
+test('ungroup: removes every group', async () => {
+  fake.reset(['https://a.com/1', 'https://a.com/2']);
+  await fake.send('group');
+  await fake.send('ungroup');
+  assert.equal(fake.groups().length, 0);
+});
+
+test('sort: lines up ungrouped tabs by site without creating groups', async () => {
+  fake.reset([
+    { url: 'https://pinned.com/', pinned: true },
+    'https://youtube.com/a',
+    'about:blank',
+    'https://github.com/x',
+    'https://mail.google.com/',
+    'https://youtube.com/b',
+  ]);
+  await fake.send('sort');
+  assert.equal(fake.groups().length, 0);
+  assert.deepEqual(fake.layout(), [
+    '*pinned.com', 'github.com/x', 'mail.google.com', 'youtube.com/a', 'youtube.com/b', 'about:blank',
+  ]);
+});
+
+test('dedupe: closes duplicates and reports the count', async () => {
+  fake.reset(['https://a.com/', 'https://b.com/', { url: 'https://a.com/', active: true }, 'https://a.com/']);
+  const res = await fake.send('dedupe');
+  assert.deepEqual(res, { ok: true, result: 2 });
+  assert.deepEqual(fake.layout(), ['b.com', 'a.com']);
+});
+
+test('auto-group: off by default', async () => {
+  fake.reset(['https://a.com/1']);
+  fake.navigate(fake.open('chrome://newtab/'), 'https://a.com/2');
+  await sleep(AUTO_WAIT_MS);
+  assert.equal(fake.groups().length, 0);
+});
+
+test('auto-group: creates the group at the minimum, then adds new tabs', async () => {
+  fake.reset(['https://a.com/1', 'https://other.com/'], { autoGroup: true });
+
+  fake.navigate(fake.open('chrome://newtab/'), 'https://a.com/2');
+  await sleep(AUTO_WAIT_MS);
+  assert.deepEqual(fake.layout(), ['[a] a.com/1', '[a] a.com/2', 'other.com']);
+
+  fake.navigate(fake.open('chrome://newtab/'), 'https://sub.a.com/3');
+  await sleep(AUTO_WAIT_MS);
+  assert.deepEqual(fake.layout(), ['[a] a.com/1', '[a] a.com/2', '[a] sub.a.com/3', 'other.com']);
+});
+
+test('auto-group: a tab that leaves its site leaves the group', async () => {
+  fake.reset(['https://a.com/1', 'https://a.com/2', 'https://a.com/3'], { autoGroup: true });
+  await fake.send('group');
+  const [, second] = await fake.chrome.tabs.query({});
+  fake.navigate(second.id, 'https://elsewhere.com/');
+  await sleep(AUTO_WAIT_MS);
+  const layout = fake.layout();
+  assert.equal(layout.filter((l) => l.startsWith('[a]')).length, 2);
+  assert.ok(layout.includes('elsewhere.com'));
+});
+
+test('auto-group: tabs in user groups are left alone', async () => {
+  fake.reset(['https://a.com/1', 'https://b.com/1'], { autoGroup: true });
+  // The user puts b.com into their own group "Work".
+  const [, b] = await fake.chrome.tabs.query({});
+  const work = await fake.chrome.tabs.group({ tabIds: [b.id] });
+  await fake.chrome.tabGroups.update(work, { title: 'Work' });
+
+  fake.navigate(b.id, 'https://a.com/2');
+  await sleep(AUTO_WAIT_MS);
+  assert.deepEqual(fake.layout(), ['a.com/1', '[Work] a.com/2']);
+});

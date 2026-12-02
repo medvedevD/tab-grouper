@@ -154,6 +154,82 @@ async function groupTabs(windowId, tabIds, groupId) {
   return safe(() => attempt(ids, groupId), 'group retry');
 }
 
+// ---------- Auto-grouping ----------
+
+// When a tab opens a new URL, collect it for a short while (redirects, quick
+// navigation) and then put it into its site's group. Only runs if enabled.
+const AUTO_DELAY_MS = 600;
+const pendingAuto = new Map(); // windowId -> Set of tab ids
+let autoTimer;
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (!changeInfo.url || tab.pinned) return;
+  if (!pendingAuto.has(tab.windowId)) pendingAuto.set(tab.windowId, new Set());
+  pendingAuto.get(tab.windowId).add(tabId);
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(flushAutoGroup, AUTO_DELAY_MS);
+});
+
+function flushAutoGroup() {
+  for (const [windowId, ids] of pendingAuto) {
+    enqueue(windowId, (id) => autoGroupTabs(id, [...ids]));
+  }
+  pendingAuto.clear();
+}
+
+// Puts each given tab into its site's group, creating the group once the site
+// has enough tabs. Tabs in user groups (titles that aren't a site name) are left alone.
+async function autoGroupTabs(windowId, tabIds) {
+  const settings = await loadSettings();
+  if (!settings.autoGroup || !(await isNormalWindow(windowId))) return;
+
+  const excluded = new Set(settings.excludedDomains);
+  const tabs = await chrome.tabs.query({ windowId });
+  tabs.sort((a, b) => a.index - b.index);
+
+  const domainOf = new Map(
+    tabs.map((t) => [t.id, getRegistrableDomain(t.url || t.pendingUrl, settings.extraSuffixes)]),
+  );
+  const titleOf = (domain) => getGroupTitle(domain, settings.titleStyle);
+  const siteTitles = new Set([...domainOf.values()].filter(Boolean).map(titleOf));
+
+  for (const tabId of tabIds) {
+    const tab = tabs.find((t) => t.id === tabId);
+    if (!tab || tab.pinned) continue;
+
+    // Re-read groups each time: the previous tab may have created one.
+    const groups = await chrome.tabGroups.query({ windowId });
+    const current = groups.find((g) => g.id === tab.groupId);
+    if (current && !siteTitles.has(current.title)) continue; // a user group
+
+    const domain = domainOf.get(tab.id);
+    const title = domain && titleOf(domain);
+    if (current && current.title === title) continue; // already in place
+
+    // The tab left its site: take it out of that site's group.
+    if (current) await safe(() => withRetry(() => chrome.tabs.ungroup(tab.id)), 'auto ungroup');
+    if (!domain || excluded.has(domain)) continue;
+
+    const siteTabs = tabs.filter((t) => !t.pinned && domainOf.get(t.id) === domain);
+    if (siteTabs.length < settings.minTabs) continue;
+
+    const existing = groups.find((g) => g.title === title);
+    const ids = existing
+      ? [tab.id]
+      // New group: take the site's tabs that aren't in some other group.
+      : siteTabs.filter((t) => t.id === tab.id || t.groupId === NO_GROUP).map((t) => t.id);
+    if (!existing && ids.length < settings.minTabs) continue;
+
+    const groupId = await groupTabs(windowId, ids, existing?.id);
+    if (groupId != null && !existing) {
+      await safe(
+        () => withRetry(() => chrome.tabGroups.update(groupId, { title, color: getGroupColor(domain) })),
+        `auto update ${title}`,
+      );
+    }
+  }
+}
+
 // ---------- Sorting without grouping ----------
 
 // Lines up ungrouped tabs by site. Pinned tabs and groups are left alone:
