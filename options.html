@@ -64,10 +64,12 @@
         <fieldset class="row">
           <legend class="text">
             <span class="title" data-i18n="groupName">Group name</span>
+            <span class="muted" data-i18n="groupNameDesc">Choose the dot to leave site groups without a name, as colored dots. Custom groups keep their names.</span>
           </legend>
           <div class="segmented">
             <label><input type="radio" name="titleStyle" value="name"><span>google</span></label>
             <label><input type="radio" name="titleStyle" value="domain"><span>google.com</span></label>
+            <label data-i18n-title="titleNone"><input type="radio" name="titleStyle" value="none" data-i18n-aria-label="titleNone"><span><i class="tdot"></i></span></label>
           </div>
         </fieldset>
 

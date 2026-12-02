@@ -186,3 +186,6 @@ button.secondary {
 }
 button.secondary:hover { border-color: var(--muted); }
 footer { display: flex; justify-content: flex-end; }
+
+/* "No name" choice: a dot like the one Chrome shows for an untitled group */
+.segmented .tdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; vertical-align: middle; }

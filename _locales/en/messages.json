@@ -176,6 +176,12 @@
   "popupGroupName": {
     "message": "Group name"
   },
+  "titleNone": {
+    "message": "No name, color only"
+  },
+  "groupNameDesc": {
+    "message": "Choose the dot to leave site groups without a name, as colored dots. Custom groups keep their names."
+  },
   "popupSortGroups": {
     "message": "Sort groups A–Z"
   },

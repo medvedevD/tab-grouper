@@ -1,6 +1,6 @@
 // Extension service worker: groups the tabs of a window by site.
 import { getGroupColor, sortTabsBySite } from './domain.js';
-import { createClassifier, planGroups } from './rules.js';
+import { createClassifier, findGroupOwners, groupTitle, planGroups } from './rules.js';
 import { normalizeSettings } from './settings.js';
 import { findDuplicateTabs } from './duplicates.js';
 
@@ -66,28 +66,30 @@ async function groupWindow(windowId) {
   //      group (see planGroups in rules.js; the popup preview uses it too).
   const { plans, singles } = planGroups(tabs, settings);
 
+  // Which existing groups are "ours": matched by site or rule title, or, for
+  // untitled groups, by all their tabs being of one site. The rest are the user's.
+  const buckets = [...plans, ...singles];
+  const tabKey = new Map(buckets.flatMap((b) => b.tabs.map((t) => [t.id, b.key])));
+  const titleToKey = new Map();
+  for (const b of buckets) if (!titleToKey.has(b.title)) titleToKey.set(b.title, b.key);
   const groups = await chrome.tabGroups.query({ windowId });
-  const groupById = new Map(groups.map((g) => [g.id, g]));
-  const groupByTitle = new Map();
-  for (const g of groups) if (!groupByTitle.has(g.title)) groupByTitle.set(g.title, g);
+  const owners = findGroupOwners(groups, tabs, (t) => tabKey.get(t.id) ?? null, titleToKey);
 
-  // 3. Pull singles out of "our" groups (matched by site or rule title), e.g. when
-  //    a site is down to one tab or was added to the exclusions.
-  //    User groups with other titles are left alone.
-  const managedTitles = new Set([...plans, ...singles].map((p) => p.title));
+  // 3. Pull singles out of our groups, e.g. when a site is down to one tab or
+  //    was added to the exclusions.
   const strays = singles
     .flatMap((s) => s.tabs)
-    .filter((t) => t.groupId !== NO_GROUP && managedTitles.has(groupById.get(t.groupId)?.title))
+    .filter((t) => t.groupId !== NO_GROUP && owners.has(t.groupId))
     .map((t) => t.id);
   if (strays.length) await safe(() => withRetry(() => chrome.tabs.ungroup(strays)), 'ungroup strays');
 
   // 4. Create groups or add tabs to existing ones.
   const done = [];
   for (const plan of plans) {
-    const existing = groupByTitle.get(plan.title);
+    const existing = groups.find((g) => owners.get(g.id) === plan.key);
     const groupId = await groupTabs(windowId, plan.tabs.map((t) => t.id), existing?.id);
     if (groupId == null) continue;
-    const props = { title: plan.title };
+    const props = { title: groupTitle(plan, settings.titleStyle) };
     // Always set the color, unless "don't recolor existing groups" is on.
     if (!(existing && groupId === existing.id && settings.keepExistingColors)) {
       props.color = getGroupColor(plan.seed);
@@ -164,7 +166,7 @@ function flushAutoGroup() {
 }
 
 // Puts each given tab into its site's group, creating the group once the site
-// has enough tabs. Tabs in user groups (titles that aren't a site name) are left alone.
+// has enough tabs. Tabs in user groups (see findGroupOwners) are left alone.
 async function autoGroupTabs(windowId, tabIds) {
   const settings = await loadSettings();
   if (!settings.autoGroup || !(await isNormalWindow(windowId))) return;
@@ -175,30 +177,36 @@ async function autoGroupTabs(windowId, tabIds) {
 
   const classify = createClassifier(settings);
   const info = new Map(tabs.map((t) => [t.id, classify(t.url || t.pendingUrl)]));
-  const siteTitles = new Set([...info.values()].filter(Boolean).map((c) => c.title));
+  const keyOf = (t) => info.get(t.id)?.key ?? null;
+  const titleToKey = new Map();
+  for (const c of info.values()) if (c && !titleToKey.has(c.title)) titleToKey.set(c.title, c.key);
+  const changed = new Set(tabIds);
 
   for (const tabId of tabIds) {
-    const tab = tabs.find((t) => t.id === tabId);
-    if (!tab || tab.pinned) continue;
-
-    // Re-read groups each time: the previous tab may have created one.
-    const groups = await chrome.tabGroups.query({ windowId });
+    // Re-read tabs and groups each time: the previous tab may have created a group.
+    const [live, groups] = await Promise.all([
+      chrome.tabs.query({ windowId }),
+      chrome.tabGroups.query({ windowId }),
+    ]);
+    const tab = live.find((t) => t.id === tabId);
+    if (!tab || tab.pinned || !info.has(tab.id)) continue;
+    const owners = findGroupOwners(groups, live, keyOf, titleToKey, changed);
     const current = groups.find((g) => g.id === tab.groupId);
-    if (current && !siteTitles.has(current.title)) continue; // a user group
+    if (current && !owners.has(current.id)) continue; // a user group
 
     const c = info.get(tab.id);
-    if (current && current.title === c?.title) continue; // already in place
+    if (current && owners.get(current.id) === c?.key) continue; // already in place
 
     // The tab left its site: take it out of that site's group.
     if (current) await safe(() => withRetry(() => chrome.tabs.ungroup(tab.id)), 'auto ungroup');
     if (!c || excluded.has(c.domain)) continue;
 
-    const siteTabs = tabs.filter(
+    const siteTabs = live.filter(
       (t) => !t.pinned && info.get(t.id)?.key === c.key && !excluded.has(info.get(t.id).domain),
     );
     if (siteTabs.length < settings.minTabs) continue;
 
-    const existing = groups.find((g) => g.title === c.title);
+    const existing = groups.find((g) => owners.get(g.id) === c.key);
     const ids = existing
       ? [tab.id]
       // New group: take the site's tabs that aren't in some other group.
@@ -208,7 +216,7 @@ async function autoGroupTabs(windowId, tabIds) {
     const groupId = await groupTabs(windowId, ids, existing?.id);
     if (groupId != null && !existing) {
       await safe(
-        () => withRetry(() => chrome.tabGroups.update(groupId, { title: c.title, color: getGroupColor(c.seed) })),
+        () => withRetry(() => chrome.tabGroups.update(groupId, { title: groupTitle(c, settings.titleStyle), color: getGroupColor(c.seed) })),
         `auto update ${c.title}`,
       );
     }

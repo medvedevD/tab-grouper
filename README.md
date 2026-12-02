@@ -68,7 +68,7 @@ Quick settings live in the popup. The full settings page (with the exclusion and
 | Minimum tabs a site needs for a group (2–20) | 2 |
 | Never group these sites: domains, subdomains or URLs | empty |
 | Custom groups: `name: site, site` per line | empty |
-| Group name: `google` or `google.com` | `google` |
+| Group name: `google`, `google.com` or none (a colored dot; custom groups keep their names) | `google` |
 | Keep existing group colors | off |
 | Sort groups alphabetically | on |
 | Collapse inactive groups | off |
@@ -76,7 +76,7 @@ Quick settings live in the popup. The full settings page (with the exclusion and
 
 If a site is excluded, or has fewer tabs than the minimum, its tabs leave the group with its name on the next run.
 
-**Auto-group new tabs**: when a tab opens a URL, it joins its site's group; once a site reaches the minimum number of tabs, a group is created for it. A tab that navigates to another site leaves the old site's group. Tabs in your own groups (any title that isn't a site name) are never moved, and auto-grouping doesn't reorder groups or collapse them.
+**Auto-group new tabs**: when a tab opens a URL, it joins its site's group; once a site reaches the minimum number of tabs, a group is created for it. A tab that navigates to another site leaves the old site's group. Tabs in your own groups (any title that isn't a site name, or an untitled group with tabs of several sites) are never moved, and auto-grouping doesn't reorder groups or collapse them.
 
 **Reset settings** at the bottom of the page restores the defaults.
 

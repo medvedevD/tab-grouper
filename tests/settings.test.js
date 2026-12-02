@@ -51,3 +51,7 @@ test('suffix list parsing', () => {
   assert.deepEqual(values, ['com.ng', 'co.ke']);
   assert.deepEqual(invalid, ['ng', 'a.b.c']);
 });
+
+test('titleStyle accepts name, domain and none', () => {
+  for (const style of ['name', 'domain', 'none']) assert.equal(normalizeSettings({ titleStyle: style }).titleStyle, style);
+});

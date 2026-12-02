@@ -47,7 +47,10 @@ export function createFakeChrome() {
     runtime: { id: 'test', onMessage: event() },
     commands: { onCommand: event() },
     storage: {
-      sync: { get: async () => ({ ...settings }) },
+      sync: {
+        get: async () => ({ ...settings }),
+        set: async (changes) => { settings = { ...settings, ...changes }; },
+      },
       session: {
         get: async (key) => (key in session ? { [key]: structuredClone(session[key]) } : {}),
         set: async (items) => Object.assign(session, structuredClone(items)),

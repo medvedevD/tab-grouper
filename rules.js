@@ -66,6 +66,8 @@ export function formatRules(rules) {
  * Returns a function that classifies a tab URL for grouping:
  *   { domain, key, title, seed, rule } or null for browser-internal pages.
  * key identifies the group, title is its name, seed picks its color.
+ * With titleStyle 'none' title is still the site name (for previews);
+ * groupTitle() decides what goes on the group itself.
  * If a site appears in several rules, the first rule wins.
  */
 export function createClassifier({ extraSuffixes = [], titleStyle = 'name', groupRules = [] } = {}) {
@@ -77,7 +79,7 @@ export function createClassifier({ extraSuffixes = [], titleStyle = 'name', grou
     if (!domain) return null;
     const name = ruleFor.get(domain);
     if (name) return { domain, key: `rule:${name.toLowerCase()}`, title: name, seed: `rule:${name.toLowerCase()}`, rule: true };
-    return { domain, key: domain, title: getGroupTitle(domain, titleStyle), seed: domain, rule: false };
+    return { domain, key: domain, title: getGroupTitle(domain, titleStyle === 'none' ? 'name' : titleStyle), seed: domain, rule: false };
   };
 }
 
@@ -129,4 +131,33 @@ export function planGroups(tabs, settings) {
 
   if (settings.sortGroups ?? true) plans.sort((a, b) => a.title.localeCompare(b.title));
   return { plans, singles, pinned, internal };
+}
+
+/** The title to put on a group: custom groups keep their name, sites get none with titleStyle 'none'. */
+export function groupTitle(bucket, titleStyle) {
+  return bucket.rule || titleStyle !== 'none' ? bucket.title : '';
+}
+
+/**
+ * Works out which site or custom group each existing tab group belongs to.
+ * A titled group belongs to the bucket with that title (titleToKey: title -> key).
+ * An untitled group belongs to a site when all its tabs are of that site; tabs in
+ * `ignore` (ones that just navigated elsewhere) don't count unless they are all it has.
+ * keyOf(tab) returns the tab's bucket key or null.
+ * Returns Map groupId -> key; groups not in it are the user's own and are left alone.
+ */
+export function findGroupOwners(groups, tabs, keyOf, titleToKey, ignore = new Set()) {
+  const owners = new Map();
+  for (const g of groups) {
+    if (g.title) {
+      if (titleToKey.has(g.title)) owners.set(g.id, titleToKey.get(g.title));
+      continue;
+    }
+    const members = tabs.filter((t) => t.groupId === g.id);
+    const counted = members.some((t) => !ignore.has(t.id)) ? members.filter((t) => !ignore.has(t.id)) : members;
+    const keys = new Set(counted.map(keyOf));
+    const [key] = keys;
+    if (keys.size === 1 && key != null) owners.set(g.id, key);
+  }
+  return owners;
 }

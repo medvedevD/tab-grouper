@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRules, normalizeRules, formatRules, createClassifier, planGroups } from '../rules.js';
+import { parseRules, normalizeRules, formatRules, createClassifier, planGroups, groupTitle, findGroupOwners } from '../rules.js';
 import { normalizeSettings } from '../settings.js';
 import { sortTabsBySite } from '../domain.js';
 
@@ -96,4 +96,32 @@ test('planGroups: groups, singles, pinned and browser pages', () => {
   assert.deepEqual(singles.map((s) => s.domain).sort(), ['skip.com', 'skip.com', 'solo.org']);
   assert.equal(pinned, 1);
   assert.equal(internal, 1);
+});
+
+test('groupTitle: no names for sites with titleStyle none, custom groups keep theirs', () => {
+  const classify = createClassifier({ titleStyle: 'none', groupRules: [{ name: 'Code', domains: ['github.com'] }] });
+  const site = classify('https://mail.google.com/');
+  assert.equal(site.title, 'google'); // still shown in the popup preview
+  assert.equal(groupTitle(site, 'none'), '');
+  assert.equal(groupTitle(site, 'name'), 'google');
+  assert.equal(groupTitle(classify('https://github.com/'), 'none'), 'Code');
+});
+
+test('findGroupOwners: by title, or by the sites of an untitled group', () => {
+  const groups = [
+    { id: 1, title: 'a' },     // ours, by title
+    { id: 2, title: '' },      // all b.com: ours
+    { id: 3, title: '' },      // mixed: the user's
+    { id: 4, title: 'Work' },  // the user's
+    { id: 5, title: '' },      // c.com plus a tab that just left: still c.com
+  ];
+  const tabs = [
+    { id: 10, groupId: 1, key: 'a.com' },
+    { id: 20, groupId: 2, key: 'b.com' }, { id: 21, groupId: 2, key: 'b.com' },
+    { id: 30, groupId: 3, key: 'a.com' }, { id: 31, groupId: 3, key: 'b.com' },
+    { id: 40, groupId: 4, key: 'a.com' },
+    { id: 50, groupId: 5, key: 'c.com' }, { id: 51, groupId: 5, key: 'd.com' },
+  ];
+  const owners = findGroupOwners(groups, tabs, (t) => t.key, new Map([['a', 'a.com']]), new Set([51]));
+  assert.deepEqual([...owners], [[1, 'a.com'], [2, 'b.com'], [5, 'c.com']]);
 });

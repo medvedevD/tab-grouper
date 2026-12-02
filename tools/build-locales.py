@@ -64,6 +64,11 @@ STRINGS = {
     "more": ("More", "Больше"),
     "groupName": ("Group name", "Название группы"),
     "popupGroupName": ("Group name", "Название"),
+    "titleNone": ("No name, color only", "Без названия, только цвет"),
+    "groupNameDesc": (
+        "Choose the dot to leave site groups without a name, as colored dots. Custom groups keep their names.",
+        "Точка — группы сайтов без названия, только цветом. Свои группы сохраняют названия.",
+    ),
     "popupSortGroups": ("Sort groups A–Z", "Группы по алфавиту"),
     "popupAllSettings": (
         "All settings: exclusions, suffixes, shortcuts →",

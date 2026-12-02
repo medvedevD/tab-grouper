@@ -3,9 +3,11 @@
 import { getRegistrableDomain } from './domain.js';
 import { normalizeRules } from './rules.js';
 
+export const TITLE_STYLES = ['name', 'domain', 'none'];
+
 export const DEFAULT_SETTINGS = Object.freeze({
   minTabs: 2,                 // how many tabs a site needs to get a group
-  titleStyle: 'name',         // 'name' -> google, 'domain' -> google.com
+  titleStyle: 'name',         // 'name' -> google, 'domain' -> google.com, 'none' -> no title (color only)
   sortGroups: true,           // groups in alphabetical order at the start of the window
   keepExistingColors: false,  // don't recolor groups that already exist
   collapseInactive: false,    // collapse every group except the active one
@@ -29,7 +31,7 @@ export function normalizeSettings(raw = {}) {
 
   return {
     minTabs,
-    titleStyle: raw.titleStyle === 'domain' ? 'domain' : 'name',
+    titleStyle: TITLE_STYLES.includes(raw.titleStyle) ? raw.titleStyle : 'name',
     sortGroups: bool(raw.sortGroups, d.sortGroups),
     keepExistingColors: bool(raw.keepExistingColors, d.keepExistingColors),
     collapseInactive: bool(raw.collapseInactive, d.collapseInactive),

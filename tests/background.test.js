@@ -209,3 +209,49 @@ test('undo: keeps tabs opened after the action', async () => {
   await fake.send('undo');
   assert.deepEqual(fake.layout(), ['b.com', 'a.com', 'new.com']);
 });
+
+test('group: titleStyle none leaves site groups untitled, reruns reuse them', async () => {
+  fake.reset(
+    ['https://a.com/1', 'https://github.com/', 'https://b.com/1', 'https://a.com/2', 'https://gitlab.com/', 'https://b.com/2'],
+    { titleStyle: 'none', groupRules: [{ name: 'Code', domains: ['github.com', 'gitlab.com'] }] },
+  );
+  await fake.send('group');
+  const first = fake.layout();
+  assert.deepEqual(first, [
+    '[] a.com/1', '[] a.com/2', '[] b.com/1', '[] b.com/2', '[Code] github.com', '[Code] gitlab.com',
+  ]);
+  const ids = fake.groups().map((g) => g.id).sort();
+  assert.equal(ids.length, 3);
+
+  await fake.send('group');
+  assert.deepEqual(fake.layout(), first);
+  assert.deepEqual(fake.groups().map((g) => g.id).sort(), ids);
+});
+
+test('group: switching from no names back to names titles the same groups', async () => {
+  fake.reset(['https://a.com/1', 'https://a.com/2'], { titleStyle: 'none' });
+  await fake.send('group');
+  const [group] = fake.groups();
+  await fake.chrome.storage.sync.set({ titleStyle: 'name' });
+  await fake.send('group');
+  assert.deepEqual(fake.groups().map((g) => [g.id, g.title]), [[group.id, 'a']]);
+});
+
+test('group: an untitled group of different sites is the user\'s and is left alone', async () => {
+  fake.reset(['https://a.com/1', 'https://b.com/1', 'https://c.com/1'], { titleStyle: 'none' });
+  const [a, b] = await fake.chrome.tabs.query({});
+  const mine = await fake.chrome.tabs.group({ tabIds: [a.id, b.id] });
+  await fake.send('group');
+  assert.deepEqual(fake.groups().map((g) => g.id), [mine]);
+});
+
+test('auto-group: with no names, a new tab joins its site\'s untitled group', async () => {
+  fake.reset(['https://a.com/1', 'https://a.com/2', 'https://other.com/'], { titleStyle: 'none', autoGroup: true });
+  await fake.send('group');
+  const [group] = fake.groups();
+  fake.navigate(fake.open('chrome://newtab/'), 'https://a.com/3');
+  await sleep(AUTO_WAIT_MS);
+  assert.equal(fake.groups().length, 1);
+  const inGroup = (await fake.chrome.tabs.query({})).filter((t) => t.groupId === group.id).map((t) => t.url);
+  assert.deepEqual(inGroup, ['https://a.com/1', 'https://a.com/2', 'https://a.com/3']);
+});
