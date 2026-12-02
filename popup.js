@@ -79,13 +79,14 @@ $('openOptions').addEventListener('click', () => chrome.runtime.openOptionsPage(
 
 // ---------- Actions ----------
 
+// doneText may be a function of the job's result (e.g. number of closed tabs).
 async function runJob(type, busyText, doneText) {
-  const buttons = [$('group'), $('sort'), $('ungroup')];
+  const buttons = [$('group'), $('sort'), $('dedupe'), $('ungroup')];
   buttons.forEach((b) => (b.disabled = true));
   flash(busyText);
   try {
     const res = await chrome.runtime.sendMessage({ type, windowId: win.id });
-    if (res?.ok) flash(doneText);
+    if (res?.ok) flash(typeof doneText === 'function' ? doneText(res.result) : doneText);
     else flash('Failed, see the extension console', true);
   } catch (err) {
     flash('Background script did not respond', true);
@@ -97,11 +98,18 @@ async function runJob(type, busyText, doneText) {
 
 $('group').addEventListener('click', () => runJob('group', 'Grouping…', 'Done'));
 $('sort').addEventListener('click', () => runJob('sort', 'Sorting…', 'Done'));
+$('dedupe').addEventListener('click', () =>
+  runJob('dedupe', 'Closing…', (n) => (n ? `Closed ${n} duplicate${n === 1 ? '' : 's'}` : 'No duplicates')));
 $('ungroup').addEventListener('click', () => runJob('ungroup', 'Ungrouping…', 'Done'));
 
 // Show keyboard shortcuts on the buttons.
 for (const cmd of await chrome.commands.getAll()) {
-  const kbd = { 'group-tabs': $('groupKey'), 'sort-tabs': $('sortKey'), 'ungroup-tabs': $('ungroupKey') }[cmd.name];
+  const kbd = {
+    'group-tabs': $('groupKey'),
+    'sort-tabs': $('sortKey'),
+    'close-duplicates': $('dedupeKey'),
+    'ungroup-tabs': $('ungroupKey'),
+  }[cmd.name];
   if (kbd && cmd.shortcut) {
     kbd.textContent = cmd.shortcut;
     kbd.hidden = false;

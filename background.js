@@ -1,13 +1,14 @@
 // Extension service worker: groups the tabs of a window by site.
 import { getRegistrableDomain, getGroupTitle, getGroupColor, sortTabsBySite } from './domain.js';
 import { normalizeSettings } from './settings.js';
+import { findDuplicateTabs } from './duplicates.js';
 
 const NO_GROUP = chrome.tabGroups.TAB_GROUP_ID_NONE; // -1
 
 // ---------- Entry points ----------
 
 // Clicking the toolbar icon opens popup.html; its buttons send messages here.
-const JOBS = { group: groupWindow, ungroup: ungroupWindow, sort: sortWindow };
+const JOBS = { group: groupWindow, ungroup: ungroupWindow, sort: sortWindow, dedupe: closeDuplicates };
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || !JOBS[msg?.type]) return false;
@@ -19,6 +20,7 @@ chrome.commands.onCommand.addListener((command, tab) => {
   if (command === 'group-tabs') enqueue(tab?.windowId, groupWindow);
   if (command === 'ungroup-tabs') enqueue(tab?.windowId, ungroupWindow);
   if (command === 'sort-tabs') enqueue(tab?.windowId, sortWindow);
+  if (command === 'close-duplicates') enqueue(tab?.windowId, closeDuplicates);
 });
 
 // Runs are strictly sequential, so a double key press can't cause a race.
@@ -27,11 +29,11 @@ let queue = Promise.resolve();
 function enqueue(windowId, job) {
   const run = queue.then(async () => {
     const id = windowId ?? (await chrome.windows.getLastFocused({ windowTypes: ['normal'] })).id;
-    await job(id);
+    return job(id);
   });
   queue = run.catch(() => {});
   return run.then(
-    () => ({ ok: true }),
+    (result) => ({ ok: true, result }),
     (err) => {
       console.warn('[tab-grouper]', err?.message ?? err);
       return { ok: false, error: String(err?.message ?? err) };
@@ -175,6 +177,28 @@ async function sortWindow(windowId) {
     const alive = new Set((await chrome.tabs.query({ windowId })).map((t) => t.id));
     const liveIds = ids.filter((id) => alive.has(id));
     if (liveIds.length) await withRetry(() => chrome.tabs.move(liveIds, { index: -1 }));
+  }
+}
+
+// ---------- Duplicates ----------
+
+// Closes tabs whose URL is already open in this window. Returns how many were closed.
+async function closeDuplicates(windowId) {
+  if (!(await isNormalWindow(windowId))) return 0;
+
+  const tabs = await chrome.tabs.query({ windowId });
+  tabs.sort((a, b) => a.index - b.index);
+  const ids = findDuplicateTabs(tabs);
+  if (!ids.length) return 0;
+
+  try {
+    await chrome.tabs.remove(ids);
+    return ids.length;
+  } catch {
+    // Some tab is already gone: close the rest one by one.
+    let closed = 0;
+    for (const id of ids) if ((await safe(() => chrome.tabs.remove(id), `close ${id}`)) !== null) closed++;
+    return closed;
   }
 }
 

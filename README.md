@@ -1,6 +1,6 @@
 # Tab Grouper
 
-A Chrome extension (Manifest V3) that groups the tabs in the current window by site using Chrome's native tab groups, or just sorts them by site without grouping.
+A Chrome extension (Manifest V3) that groups the tabs in the current window by site using Chrome's native tab groups, sorts them by site without grouping, and closes duplicate tabs.
 
 - `mail.google.com` and `docs.google.com` go into one `google` group; `news.bbc.co.uk` goes into `bbc`.
 - Sites with a single tab, pinned tabs and browser pages (`chrome://`, `about:`, `file://` etc.) are not grouped.
@@ -25,13 +25,16 @@ Permissions: `tabs`, `tabGroups` and `storage` (for settings). No network reques
 |---|---|
 | Group tabs in the window | popup button or **Alt+Shift+G** |
 | Sort tabs by site, without groups | popup button or **Alt+Shift+S** |
+| Close duplicate tabs in the window | popup button or **Alt+Shift+D** |
 | Ungroup all tabs in the window | popup button or **Alt+Shift+U** |
 
 **Sort by site** lines up ungrouped tabs by site name, so all tabs of a site end up next to each other in their original order. Pinned tabs and existing groups are left alone; sorted tabs go after the groups, and browser pages (`chrome://` etc.) go last.
 
+**Close duplicates** closes tabs whose URL (including query and `#hash`) is already open in the same window. It keeps the active copy if there is one, otherwise a pinned one, otherwise the leftmost. Pinned tabs are never closed.
+
 Clicking the toolbar icon opens a popup with:
 
-- the **Group tabs**, **Sort by site** and **Ungroup all** buttons;
+- the **Group tabs**, **Sort by site**, **Close duplicates** and **Ungroup all** buttons;
 - a **Don't group ‹site›** button for the current tab's site (click again to include the site again);
 - quick settings: minimum tabs, group name style, group sorting, collapsing, colors;
 - a link to the full settings page.
@@ -90,10 +93,11 @@ tab-grouper/
   manifest.json          MV3 manifest
   background.js          service worker: grouping, sorting, ungrouping, error handling
   domain.js              eTLD+1, group title, group color, sort order (pure functions)
+  duplicates.js          duplicate tab detection (pure function)
   settings.js            default settings, validation, list parsing (pure functions)
   popup.html/.css/.js    toolbar popup
   options.html/.css/.js  full settings page
-  tests/                 unit tests for domain.js and settings.js
+  tests/                 unit tests for the pure modules
   icons/                 16/48/128 px icons
   package.json           only "type": "module" for Node; Chrome ignores it
 ```
